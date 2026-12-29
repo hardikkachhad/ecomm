@@ -25,7 +25,14 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse($orders as $order)
                     <tr class="hover:bg-slate-50 align-top">
-                        <td class="px-6 py-4 font-bold text-indigo-600 whitespace-nowrap">{{ $order->order_number }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="font-bold text-indigo-600 block">{{ $order->order_number }}</span>
+                            @if($order->tracking_id)
+                                <span class="inline-block mt-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-xs font-bold">
+                                    {{ $order->tracking_id }}
+                                </span>
+                            @endif
+                        </td>
                         <td class="px-6 py-4">
                             <p class="font-semibold text-slate-900">{{ $order->customer_name }}</p>
                             <p class="text-xs text-slate-500">{{ $order->customer_email }}</p>
@@ -46,16 +53,26 @@
                         </td>
                         <td class="px-6 py-4 font-extrabold text-slate-900 whitespace-nowrap">₹{{ number_format($order->total_amount, 2) }}</td>
                         <td class="px-6 py-4">
-                            <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="flex items-center gap-2">
+                            <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="space-y-2">
                                 @csrf
                                 @method('PATCH')
                                 <select name="status" onchange="this.form.submit()"
                                         class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold uppercase focus:ring-2 focus:ring-indigo-500 outline-none">
-                                    @foreach(['pending', 'processing', 'completed', 'cancelled'] as $status)
-                                        <option value="{{ $status }}" @selected($order->status === $status)>{{ ucfirst($status) }}</option>
+                                    @foreach(['pending' => 'Pending', 'processing' => 'Processing', 'completed' => 'Completed (Success)', 'cancelled' => 'Cancelled'] as $value => $label)
+                                        <option value="{{ $value }}" @selected($order->status === $value)>{{ $label }}</option>
                                     @endforeach
                                 </select>
                             </form>
+                            @if($order->status !== 'completed')
+                                <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="mt-2">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="completed">
+                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">
+                                        Mark Success &amp; Email
+                                    </button>
+                                </form>
+                            @endif
                         </td>
                         <td class="px-6 py-4 text-xs text-slate-500 whitespace-nowrap">{{ $order->created_at->format('d M Y, h:i A') }}</td>
                         <td class="px-6 py-4 text-right whitespace-nowrap">

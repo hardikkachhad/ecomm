@@ -8,16 +8,21 @@
     <div class="flex items-center justify-between">
         <a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-indigo-600 hover:underline">&larr; Back to All Orders</a>
 
-        <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="flex items-center gap-2">
+        <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="flex flex-wrap items-center gap-2">
             @csrf
             @method('PATCH')
-            <label for="status" class="text-xs font-bold uppercase text-slate-500">Status:</label>
-            <select id="status" name="status" onchange="this.form.submit()"
+            <input type="text" name="tracking_id" value="{{ old('tracking_id', $order->tracking_id) }}"
+                   placeholder="Tracking ID (auto if empty)"
+                   class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+            <select id="status" name="status"
                     class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold">
-                @foreach(['pending', 'processing', 'completed', 'cancelled'] as $status)
-                    <option value="{{ $status }}" @selected($order->status === $status)>{{ ucfirst($status) }}</option>
+                @foreach(['pending' => 'Pending', 'processing' => 'Processing', 'completed' => 'Completed (Success)', 'cancelled' => 'Cancelled'] as $value => $label)
+                    <option value="{{ $value }}" @selected($order->status === $value)>{{ $label }}</option>
                 @endforeach
             </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+                Update &amp; Notify
+            </button>
         </form>
     </div>
 
@@ -32,6 +37,13 @@
             <h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Shipping Address</h3>
             <p class="text-slate-700 whitespace-pre-line">{{ $order->shipping_address }}</p>
             <p class="text-xs text-slate-400 mt-2">Placed on {{ $order->created_at->format('d M Y, h:i A') }}</p>
+            @if($order->tracking_id)
+                <p class="mt-2">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        Tracking ID: {{ $order->tracking_id }}
+                    </span>
+                </p>
+            @endif
         </div>
     </div>
 

@@ -20,6 +20,7 @@ class Order extends Model
         'shipping_address',
         'total_amount',
         'status',
+        'tracking_id',
     ];
 
     protected function casts(): array

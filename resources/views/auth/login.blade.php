@@ -43,7 +43,7 @@
 
         <div class="mt-6 pt-5 border-t border-slate-100 text-xs text-slate-500 space-y-1">
             <p class="font-semibold text-slate-700">Seeded Accounts (after running db:seed):</p>
-            <p>Admin: <code class="bg-slate-100 px-1.5 py-0.5 rounded">kacchadhardik08@gmail.com</code> / <code class="bg-slate-100 px-1.5 py-0.5 rounded">password</code></p>
+            <p>Admin: <code class="bg-slate-100 px-1.5 py-0.5 rounded">admin@gmail.com</code> / <code class="bg-slate-100 px-1.5 py-0.5 rounded">password</code></p>
             <p>User: <code class="bg-slate-100 px-1.5 py-0.5 rounded">user@example.com</code> / <code class="bg-slate-100 px-1.5 py-0.5 rounded">password</code></p>
         </div>
     </div>

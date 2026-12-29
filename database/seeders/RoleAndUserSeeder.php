@@ -20,10 +20,10 @@ class RoleAndUserSeeder extends Seeder
         $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $userRole = Role::firstOrCreate(['name' => 'user', 'guard_name' => 'web']);
 
-        $admin = User::firstOrCreate(
-            ['email' => 'kacchadhardik08@gmail.com'],
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@gmail.com'],
             [
-                'name' => 'Hardik Admin',
+                'name' => 'Admin',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]

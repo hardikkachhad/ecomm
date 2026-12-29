@@ -194,4 +194,14 @@ class OrderController extends Controller
 
         return view('frontend.my-orders', compact('orders'));
     }
+
+    public function showFromEmail(Order $order): View
+    {
+        $orders = Order::with('items.product')
+            ->where('user_id', $order->user_id)
+            ->latest()
+            ->paginate(10);
+
+        return view('frontend.my-orders', compact('orders'));
+    }
 }

@@ -36,6 +36,11 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
+// Signed email link so clicking "View My Orders" in email opens the customer's My Orders page directly
+Route::get('/my-orders/{order}', [OrderController::class, 'showFromEmail'])
+    ->middleware('signed')
+    ->name('orders.email_view');
+
 // Authenticated Customer Checkout & Orders (must login before buying)
 Route::middleware('auth')->group(function () {
     Route::get('/checkout/buy', fn () => redirect()->route('cart.index'));

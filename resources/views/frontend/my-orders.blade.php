@@ -23,6 +23,13 @@
                             <span class="text-xs text-slate-400 uppercase font-bold">Order Number</span>
                             <h3 class="font-extrabold text-slate-900">{{ $order->order_number }}</h3>
                             <span class="text-xs text-slate-500">{{ $order->created_at->format('d M Y, h:i A') }}</span>
+                            @if($order->tracking_id)
+                                <div class="mt-1.5">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                        Tracking ID: {{ $order->tracking_id }}
+                                    </span>
+                                </div>
+                            @endif
                         </div>
                         <div class="flex items-center gap-4">
                             <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-indigo-50 text-indigo-700">
