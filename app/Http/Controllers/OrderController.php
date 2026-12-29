@@ -29,14 +29,39 @@ class OrderController extends Controller
                 ->with('error', 'Your cart is empty. Please add a product first.');
         }
 
+        // Normalize card number before validation so spaced input like "4242 4242 4242 4242" validates cleanly
+        $request->merge([
+            'card_number' => preg_replace('/\D+/', '', (string) $request->input('card_number', '')),
+        ]);
+
         $validated = $request->validate([
             'phone' => ['required', 'string', 'max:30'],
             'shipping_address' => ['required', 'string', 'max:1000'],
+            'bank_name' => ['required', 'string', 'max:100'],
+            'card_holder' => ['required', 'string', 'max:100'],
+            'card_number' => ['required', 'digits:16'],
+            'card_expiry' => [
+                'required',
+                'regex:/^(0[1-9]|1[0-2])\/\d{2}$/',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    [$month, $year] = explode('/', (string) $value);
+                    $expYear = 2000 + (int) $year;
+                    $expMonth = (int) $month;
+                    $currentYear = (int) now()->format('Y');
+                    $currentMonth = (int) now()->format('n');
+                    if ($expYear < $currentYear || ($expYear === $currentYear && $expMonth < $currentMonth)) {
+                        $fail('The card has expired.');
+                    }
+                },
+            ],
+            'card_cvv' => ['required', 'digits_between:3,4'],
         ]);
+
+        $cardLast4 = substr($validated['card_number'], -4);
 
         $user = Auth::user();
 
-        $order = DB::transaction(function () use ($rawCart, $validated, $user) {
+        $order = DB::transaction(function () use ($rawCart, $validated, $user, $cardLast4) {
             $products = Product::whereIn('id', array_keys($rawCart))
                 ->where('is_active', true)
                 ->lockForUpdate()
@@ -85,6 +110,9 @@ class OrderController extends Controller
                 'shipping_address' => $validated['shipping_address'],
                 'total_amount' => $totalAmount,
                 'status' => 'pending',
+                'bank_name' => $validated['bank_name'],
+                'card_holder' => $validated['card_holder'],
+                'card_last4' => $cardLast4,
             ]);
 
             foreach ($itemsToCreate as $item) {

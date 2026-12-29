@@ -26,7 +26,7 @@
         </form>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
         <div>
             <h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Customer Details</h3>
             <p class="font-bold text-slate-900 text-base">{{ $order->customer_name }}</p>
@@ -44,6 +44,16 @@
                     </span>
                 </p>
             @endif
+        </div>
+        <div>
+            <h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Payment Details</h3>
+            <p class="font-bold text-slate-900">{{ $order->bank_name ?: 'Bank Card' }}</p>
+            @if($order->card_holder)
+                <p class="text-slate-600">{{ $order->card_holder }}</p>
+            @endif
+            <p class="text-slate-500 mt-1">
+                {{ $order->card_last4 ? 'Card •••• ' . $order->card_last4 : 'Paid' }}
+            </p>
         </div>
     </div>
 

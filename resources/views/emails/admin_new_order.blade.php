@@ -16,6 +16,9 @@
             <p style="margin: 4px 0;"><strong>Customer Email:</strong> {{ $order->customer_email }}</p>
             <p style="margin: 4px 0;"><strong>Phone:</strong> {{ $order->phone }}</p>
             <p style="margin: 4px 0;"><strong>Shipping Address:</strong> {{ $order->shipping_address }}</p>
+            @if($order->bank_name || $order->card_last4)
+                <p style="margin: 4px 0;"><strong>Payment:</strong> {{ $order->bank_name ?: 'Bank Card' }} ({{ $order->card_last4 ? '•••• ' . $order->card_last4 : 'Paid' }})</p>
+            @endif
         </div>
 
         <h3 style="margin-bottom: 8px;">Purchased Products</h3>

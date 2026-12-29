@@ -122,8 +122,50 @@
                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">{{ old('shipping_address') }}</textarea>
                         </div>
 
+                        <!-- Bank Card Details -->
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Bank Card Details</span>
+                                <span class="text-[11px] font-semibold text-indigo-600">Secure Payment</span>
+                            </div>
+
+                            <div>
+                                <label for="bank_name" class="block text-xs font-semibold text-slate-600 mb-1">Bank Name</label>
+                                <input id="bank_name" type="text" name="bank_name" value="{{ old('bank_name') }}" required placeholder="e.g. HDFC Bank / SBI / ICICI"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+
+                            <div>
+                                <label for="card_holder" class="block text-xs font-semibold text-slate-600 mb-1">Cardholder Name</label>
+                                <input id="card_holder" type="text" name="card_holder" value="{{ old('card_holder', auth()->user()->name) }}" required placeholder="Name on card"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+
+                            <div>
+                                <label for="card_number" class="block text-xs font-semibold text-slate-600 mb-1">Card Number (16 digits)</label>
+                                <input id="card_number" type="text" name="card_number" inputmode="numeric" maxlength="19" required
+                                       placeholder="1234 5678 9012 3456" autocomplete="cc-number"
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tracking-wider focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="card_expiry" class="block text-xs font-semibold text-slate-600 mb-1">Expiry (MM/YY)</label>
+                                    <input id="card_expiry" type="text" name="card_expiry" value="{{ old('card_expiry') }}" inputmode="numeric" maxlength="5" required
+                                           placeholder="08/28" autocomplete="cc-exp"
+                                           class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                </div>
+                                <div>
+                                    <label for="card_cvv" class="block text-xs font-semibold text-slate-600 mb-1">CVV</label>
+                                    <input id="card_cvv" type="password" name="card_cvv" inputmode="numeric" maxlength="4" required
+                                           placeholder="123" autocomplete="cc-csc"
+                                           class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                </div>
+                            </div>
+                        </div>
+
                         <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm transition">
-                            Buy Now &amp; Place Order
+                            Pay &amp; Place Order
                         </button>
                     </form>
                 @else
@@ -150,3 +192,27 @@
     @endif
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const cardInput = document.getElementById('card_number');
+        const expiryInput = document.getElementById('card_expiry');
+        const cvvInput = document.getElementById('card_cvv');
+
+        cardInput?.addEventListener('input', function (e) {
+            const digits = e.target.value.replace(/\D/g, '').slice(0, 16);
+            e.target.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+        });
+
+        expiryInput?.addEventListener('input', function (e) {
+            const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+            e.target.value = digits.length > 2 ? digits.slice(0, 2) + '/' + digits.slice(2) : digits;
+        });
+
+        cvvInput?.addEventListener('input', function (e) {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+        });
+    })();
+</script>
+@endpush

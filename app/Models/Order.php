@@ -21,6 +21,9 @@ class Order extends Model
         'total_amount',
         'status',
         'tracking_id',
+        'bank_name',
+        'card_holder',
+        'card_last4',
     ];
 
     protected function casts(): array

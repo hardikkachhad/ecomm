@@ -23,11 +23,18 @@
                             <span class="text-xs text-slate-400 uppercase font-bold">Order Number</span>
                             <h3 class="font-extrabold text-slate-900">{{ $order->order_number }}</h3>
                             <span class="text-xs text-slate-500">{{ $order->created_at->format('d M Y, h:i A') }}</span>
-                            @if($order->tracking_id)
-                                <div class="mt-1.5">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                                        Tracking ID: {{ $order->tracking_id }}
-                                    </span>
+                            @if($order->tracking_id || $order->card_last4)
+                                <div class="mt-1.5 flex flex-wrap gap-2">
+                                    @if($order->tracking_id)
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                            Tracking ID: {{ $order->tracking_id }}
+                                        </span>
+                                    @endif
+                                    @if($order->card_last4)
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                                            {{ $order->bank_name ?: 'Card' }} •••• {{ $order->card_last4 }}
+                                        </span>
+                                    @endif
                                 </div>
                             @endif
                         </div>

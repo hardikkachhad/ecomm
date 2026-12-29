@@ -15,7 +15,7 @@
             <p class="text-sm text-slate-500">Order <span class="font-bold text-slate-800">{{ $order->order_number }}</span> has been placed and an email notification was sent to Admin.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 rounded-2xl p-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 rounded-2xl p-4 text-sm">
             <div>
                 <span class="text-slate-400 block text-xs uppercase font-bold">Customer</span>
                 <span class="font-semibold text-slate-900">{{ $order->customer_name }}</span>
@@ -25,6 +25,13 @@
                 <span class="text-slate-400 block text-xs uppercase font-bold">Shipping</span>
                 <span class="font-semibold text-slate-900">{{ $order->phone }}</span>
                 <span class="block text-slate-500">{{ $order->shipping_address }}</span>
+            </div>
+            <div>
+                <span class="text-slate-400 block text-xs uppercase font-bold">Payment</span>
+                <span class="font-semibold text-slate-900">{{ $order->bank_name ?: 'Bank Card' }}</span>
+                <span class="block text-slate-500">
+                    {{ $order->card_last4 ? 'Card ending in •••• ' . $order->card_last4 : 'Paid' }}
+                </span>
             </div>
         </div>
 
