@@ -1,0 +1,58 @@
+@extends('layouts.app')
+
+@section('title', 'My Orders - EcommShop')
+
+@section('content')
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-3xl font-extrabold text-slate-900">My Orders</h1>
+        <a href="{{ route('home') }}" class="text-sm font-semibold text-indigo-600 hover:underline">&larr; Back to Shop</a>
+    </div>
+
+    @if($orders->isEmpty())
+        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <p class="text-lg font-semibold text-slate-700">You haven't placed any orders yet.</p>
+            <a href="{{ route('home') }}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Shop Now</a>
+        </div>
+    @else
+        <div class="space-y-5">
+            @foreach($orders as $order)
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs text-slate-400 uppercase font-bold">Order Number</span>
+                            <h3 class="font-extrabold text-slate-900">{{ $order->order_number }}</h3>
+                            <span class="text-xs text-slate-500">{{ $order->created_at->format('d M Y, h:i A') }}</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-indigo-50 text-indigo-700">
+                                {{ $order->status }}
+                            </span>
+                            <span class="text-lg font-extrabold text-slate-900">₹{{ number_format($order->total_amount, 2) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="divide-y divide-slate-100">
+                        @foreach($order->items as $item)
+                            <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ $item->image_url }}" alt="{{ $item->product_name }}" class="w-11 h-11 rounded-lg object-cover bg-slate-100">
+                                    <div>
+                                        <p class="font-semibold text-slate-900">{{ $item->product_name }}</p>
+                                        <p class="text-xs text-slate-500">Qty: {{ $item->quantity }} &times; ₹{{ number_format($item->price, 2) }}</p>
+                                    </div>
+                                </div>
+                                <span class="font-bold text-slate-900">₹{{ number_format($item->subtotal, 2) }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="mt-6">
+            {{ $orders->links() }}
+        </div>
+    @endif
+</div>
+@endsection
