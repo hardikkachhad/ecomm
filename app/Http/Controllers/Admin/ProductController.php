@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -14,11 +15,29 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $products = Product::with('category')->latest()->paginate(10);
+        $search = trim((string) $request->query('search', ''));
+        $allowedSorts = ['id', 'name', 'price', 'stock', 'created_at'];
+        $sort = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'id';
+        $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+        $perPage = in_array((int) $request->query('per_page'), [5, 10, 25, 50], true) ? (int) $request->query('per_page') : 5;
 
-        return view('admin.products.index', compact('products'));
+        $products = Product::with('category')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$search}%"));
+                });
+            })
+            ->orderBy($sort, $dir)
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.products.index', compact('products', 'categories'));
     }
 
     public function create(): View
@@ -28,7 +47,7 @@ class ProductController extends Controller
         return view('admin.products.create', compact('categories'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
@@ -42,7 +61,7 @@ class ProductController extends Controller
 
         $imagePath = $this->storeProductImage($request->file('image'));
 
-        Product::create([
+        $product = Product::create([
             'category_id' => $validated['category_id'],
             'name' => $validated['name'],
             'slug' => Product::uniqueSlug($validated['name']),
@@ -52,6 +71,13 @@ class ProductController extends Controller
             'image' => $imagePath,
             'is_active' => $request->boolean('is_active', true),
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Product created successfully and is now visible on the storefront.',
+                'product' => $this->serializeProduct($product),
+            ], 201);
+        }
 
         return redirect()->route('admin.products.index')
             ->with('success', 'Product created successfully and is now visible on the storefront.');
@@ -64,7 +90,7 @@ class ProductController extends Controller
         return view('admin.products.edit', compact('product', 'categories'));
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
@@ -93,17 +119,50 @@ class ProductController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Product updated successfully.',
+                'product' => $this->serializeProduct($product),
+            ]);
+        }
+
         return redirect()->route('admin.products.index')
             ->with('success', 'Product updated successfully.');
     }
 
-    public function destroy(Product $product): RedirectResponse
+    public function destroy(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         $this->deleteLocalImage($product->image);
         $product->delete();
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Product deleted successfully.',
+            ]);
+        }
+
         return redirect()->route('admin.products.index')
             ->with('success', 'Product deleted successfully.');
+    }
+
+    private function serializeProduct(Product $product): array
+    {
+        $product->load('category');
+
+        return [
+            'id' => $product->id,
+            'category_id' => $product->category_id,
+            'category_name' => $product->category?->name ?? '-',
+            'name' => $product->name,
+            'description' => $product->description ?? '',
+            'price' => number_format((float) $product->price, 2, '.', ''),
+            'formatted_price' => '₹' . number_format((float) $product->price, 2),
+            'stock' => $product->stock,
+            'is_active' => (bool) $product->is_active,
+            'image_url' => $product->image_url,
+            'update_url' => route('admin.products.update', $product),
+            'delete_url' => route('admin.products.destroy', $product),
+        ];
     }
 
     private function storeProductImage(UploadedFile $file): string

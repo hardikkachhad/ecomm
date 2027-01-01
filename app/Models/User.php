@@ -51,4 +51,34 @@ class User extends Authenticatable
     {
         return $this->hasMany(Order::class);
     }
+
+    public function canAccessAdminPanel(): bool
+    {
+        return $this->hasRole('admin') || $this->getAllPermissions()->isNotEmpty();
+    }
+
+    public function firstAdminRoute(): string
+    {
+        $map = [
+            'view dashboard' => 'admin.dashboard',
+            'manage categories' => 'admin.categories.index',
+            'manage products' => 'admin.products.index',
+            'manage orders' => 'admin.orders.index',
+            'manage sidebar' => 'admin.sidebar-items.index',
+            'manage roles' => 'admin.roles.index',
+            'manage users' => 'admin.users.index',
+        ];
+
+        if ($this->hasRole('admin')) {
+            return 'admin.dashboard';
+        }
+
+        foreach ($map as $permission => $routeName) {
+            if ($this->can($permission)) {
+                return $routeName;
+            }
+        }
+
+        return 'home';
+    }
 }

@@ -4,9 +4,25 @@
 @section('header', 'Purchased Products & Orders')
 
 @section('content')
+@include('admin.partials.table-toolbar', [
+    'action' => route('admin.orders.index'),
+    'searchPlaceholder' => 'Search by order #, tracking ID, customer, email, or product...',
+    'sortOptions' => [
+        'id' => 'Latest Order',
+        'order_number' => 'Order Number',
+        'customer_name' => 'Customer Name',
+        'total_amount' => 'Total Amount',
+        'status' => 'Status',
+        'created_at' => 'Order Date',
+    ],
+    'defaultSort' => 'id',
+    'defaultDir' => 'desc',
+])
+
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-    <div class="px-6 py-4 border-b border-slate-100">
-        <p class="text-sm text-slate-500">All customer orders and purchased products are listed below.</p>
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+        <h2 class="text-base font-extrabold text-slate-900">Customer Orders</h2>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">{{ $orders->total() }} Orders</span>
     </div>
 
     <div class="overflow-x-auto">
@@ -92,6 +108,6 @@
 </div>
 
 <div>
-    {{ $orders->links() }}
+    @include('partials.pagination', ['paginator' => $orders])
 </div>
 @endsection

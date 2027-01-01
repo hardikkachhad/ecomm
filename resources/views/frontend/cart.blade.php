@@ -28,12 +28,13 @@
             </a>
         </div>
     @else
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div id="cart-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Cart Items List -->
             <div class="lg:col-span-2 space-y-4">
                 @foreach($cartItems as $item)
                     @php $product = $item['product']; @endphp
-                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm">
+                    <div id="cart-item-row-{{ $product->id }}"
+                         class="cart-item-row bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm transition">
                         <img src="{{ $product->image_url }}" alt="{{ $product->name }}"
                              class="w-24 h-24 rounded-xl object-cover bg-slate-100 shrink-0">
 
@@ -48,42 +49,48 @@
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <form action="{{ route('cart.update', $product) }}" method="POST" class="flex items-center gap-2">
-                                @csrf
-                                @method('PATCH')
+                            <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden">
+                                <button type="button"
+                                        class="cart-qty-step px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm"
+                                        data-step="-1"
+                                        data-product-id="{{ $product->id }}"
+                                        data-update-url="{{ route('cart.update', $product) }}">&minus;</button>
                                 <input type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="{{ max(1, $product->stock) }}"
-                                       class="w-16 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center text-sm font-semibold">
-                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
-                                    Update
-                                </button>
-                            </form>
-
-                            <div class="text-right min-w-[90px]">
-                                <span class="text-xs text-slate-400 block">Subtotal</span>
-                                <span class="font-extrabold text-slate-900">₹{{ number_format($item['subtotal'], 2) }}</span>
+                                       placeholder="Qty"
+                                       data-product-id="{{ $product->id }}"
+                                       data-update-url="{{ route('cart.update', $product) }}"
+                                       class="cart-qty-input w-12 py-1.5 text-center text-sm font-bold text-slate-900 focus:outline-none">
+                                <button type="button"
+                                        class="cart-qty-step px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm"
+                                        data-step="1"
+                                        data-product-id="{{ $product->id }}"
+                                        data-update-url="{{ route('cart.update', $product) }}">&plus;</button>
                             </div>
 
-                            <form action="{{ route('cart.remove', $product) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="p-2 rounded-lg text-red-500 hover:bg-red-50" title="Remove">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                    </svg>
-                                </button>
-                            </form>
+                            <div class="text-right min-w-[96px]">
+                                <span class="text-xs text-slate-400 block">Subtotal</span>
+                                <span id="cart-subtotal-{{ $product->id }}" class="font-extrabold text-slate-900">₹{{ number_format($item['subtotal'], 2) }}</span>
+                            </div>
+
+                            <button type="button"
+                                    class="cart-remove-btn p-2 rounded-lg text-red-500 hover:bg-red-50 transition"
+                                    title="Remove"
+                                    data-product-id="{{ $product->id }}"
+                                    data-product-name="{{ $product->name }}"
+                                    data-remove-url="{{ route('cart.remove', $product) }}">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
                         </div>
                     </div>
                 @endforeach
 
                 <div class="flex justify-end">
-                    <form action="{{ route('cart.clear') }}" method="POST">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-sm font-semibold text-red-600 hover:underline">
-                            Clear Cart
-                        </button>
-                    </form>
+                    <button type="button" id="clear-cart-btn" data-clear-url="{{ route('cart.clear') }}"
+                            class="text-sm font-semibold text-red-600 hover:underline">
+                        Clear Cart
+                    </button>
                 </div>
             </div>
 
@@ -93,8 +100,8 @@
 
                 <div class="space-y-2 text-sm border-b border-slate-100 pb-4">
                     <div class="flex justify-between text-slate-600">
-                        <span>Items ({{ collect($cartItems)->sum('quantity') }})</span>
-                        <span>₹{{ number_format($total, 2) }}</span>
+                        <span>Items (<span id="summary-item-count">{{ collect($cartItems)->sum('quantity') }}</span>)</span>
+                        <span id="summary-subtotal">₹{{ number_format($total, 2) }}</span>
                     </div>
                     <div class="flex justify-between text-slate-600">
                         <span>Shipping</span>
@@ -104,7 +111,7 @@
 
                 <div class="flex justify-between items-center">
                     <span class="text-base font-bold text-slate-900">Total Amount</span>
-                    <span class="text-2xl font-extrabold text-indigo-600">₹{{ number_format($total, 2) }}</span>
+                    <span id="summary-total" class="text-2xl font-extrabold text-indigo-600">₹{{ number_format($total, 2) }}</span>
                 </div>
 
                 @auth
@@ -212,6 +219,135 @@
 
         cvvInput?.addEventListener('input', function (e) {
             e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+        });
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        function syncOrderSummary(data) {
+            if (typeof data.cart_count !== 'undefined') {
+                const countEl = document.getElementById('summary-item-count');
+                if (countEl) countEl.textContent = String(data.cart_count);
+                window.updateHeaderCartBadge?.(data.cart_count);
+            }
+            if (data.total_formatted) {
+                const subEl = document.getElementById('summary-subtotal');
+                const totEl = document.getElementById('summary-total');
+                if (subEl) subEl.textContent = data.total_formatted;
+                if (totEl) totEl.textContent = data.total_formatted;
+            }
+        }
+
+        async function updateCartQty(productId, url, qty) {
+            const res = await fetch(url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ quantity: qty }),
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                window.showStoreAlert?.('error', 'Oops!', data.message || 'Could not update quantity.');
+                return;
+            }
+
+            const inputEl = document.querySelector(`.cart-qty-input[data-product-id="${productId}"]`);
+            if (inputEl) inputEl.value = String(data.quantity);
+            const itemSubEl = document.getElementById(`cart-subtotal-${productId}`);
+            if (itemSubEl) itemSubEl.textContent = data.item_subtotal_formatted;
+
+            syncOrderSummary(data);
+        }
+
+        document.querySelectorAll('.cart-qty-step').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const productId = btn.dataset.productId;
+                const inputEl = document.querySelector(`.cart-qty-input[data-product-id="${productId}"]`);
+                if (!inputEl) return;
+                const max = Number(inputEl.getAttribute('max') || 99);
+                const next = Math.min(max, Math.max(1, Number(inputEl.value || 1) + Number(btn.dataset.step)));
+                if (next !== Number(inputEl.value)) {
+                    updateCartQty(productId, btn.dataset.updateUrl, next);
+                }
+            });
+        });
+
+        document.querySelectorAll('.cart-qty-input').forEach(input => {
+            input.addEventListener('change', () => {
+                const max = Number(input.getAttribute('max') || 99);
+                const val = Math.min(max, Math.max(1, Number(input.value || 1)));
+                input.value = String(val);
+                updateCartQty(input.dataset.productId, input.dataset.updateUrl, val);
+            });
+        });
+
+        document.querySelectorAll('.cart-remove-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                let confirmed = true;
+                if (typeof Swal !== 'undefined') {
+                    const r = await Swal.fire({
+                        title: 'Remove Product?',
+                        text: `Remove ${btn.dataset.productName} from your cart?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#dc2626',
+                        cancelButtonColor: '#64748b',
+                        confirmButtonText: 'Yes, remove',
+                    });
+                    confirmed = r.isConfirmed;
+                }
+                if (!confirmed) return;
+
+                const res = await fetch(btn.dataset.removeUrl, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (data.is_empty) {
+                        window.location.reload();
+                        return;
+                    }
+                    document.getElementById(`cart-item-row-${btn.dataset.productId}`)?.remove();
+                    syncOrderSummary(data);
+                    window.showStoreAlert?.('success', 'Removed!', data.message);
+                }
+            });
+        });
+
+        document.getElementById('clear-cart-btn')?.addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            let confirmed = true;
+            if (typeof Swal !== 'undefined') {
+                const r = await Swal.fire({
+                    title: 'Clear Entire Cart?',
+                    text: 'All products in your cart will be removed.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Yes, clear all',
+                });
+                confirmed = r.isConfirmed;
+            }
+            if (!confirmed) return;
+
+            const res = await fetch(btn.dataset.clearUrl, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+            });
+            if (res.ok) {
+                window.location.reload();
+            }
         });
     })();
 </script>

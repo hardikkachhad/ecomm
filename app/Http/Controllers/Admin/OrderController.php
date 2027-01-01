@@ -15,11 +15,28 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->query('search', ''));
+        $allowedSorts = ['id', 'order_number', 'customer_name', 'total_amount', 'status', 'created_at'];
+        $sort = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'id';
+        $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+        $perPage = in_array((int) $request->query('per_page'), [5, 10, 25, 50], true) ? (int) $request->query('per_page') : 5;
+
         $orders = Order::with(['user', 'items.product'])
-            ->latest()
-            ->paginate(10);
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('order_number', 'like', "%{$search}%")
+                        ->orWhere('tracking_id', 'like', "%{$search}%")
+                        ->orWhere('customer_name', 'like', "%{$search}%")
+                        ->orWhere('customer_email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhereHas('items', fn ($iq) => $iq->where('product_name', 'like', "%{$search}%"));
+                });
+            })
+            ->orderBy($sort, $dir)
+            ->paginate($perPage)
+            ->withQueryString();
 
         return view('admin.orders.index', compact('orders'));
     }

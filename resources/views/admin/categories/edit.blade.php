@@ -11,12 +11,14 @@
         <div>
             <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">Category Name</label>
             <input id="name" type="text" name="name" value="{{ old('name', $category->name) }}" required
+                   placeholder="e.g. Electronics, Fashion, Home"
                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
         </div>
 
         <div>
             <label for="description" class="block text-sm font-semibold text-slate-700 mb-1">Description (Optional)</label>
             <textarea id="description" name="description" rows="4"
+                      placeholder="Enter category description..."
                       class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">{{ old('description', $category->description) }}</textarea>
         </div>
 

@@ -30,6 +30,7 @@
             <div>
                 <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">Product Name</label>
                 <input id="name" type="text" name="name" value="{{ old('name') }}" required
+                       placeholder="e.g. Wireless Headphones"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
             </div>
         </div>
@@ -38,12 +39,14 @@
             <div>
                 <label for="price" class="block text-sm font-semibold text-slate-700 mb-1">Price (₹)</label>
                 <input id="price" type="number" step="0.01" min="0.01" name="price" value="{{ old('price') }}" required
+                       placeholder="e.g. 1499.00"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
             </div>
 
             <div>
                 <label for="stock" class="block text-sm font-semibold text-slate-700 mb-1">Stock Quantity</label>
                 <input id="stock" type="number" min="0" name="stock" value="{{ old('stock', 10) }}" required
+                       placeholder="e.g. 25"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
             </div>
         </div>
@@ -51,6 +54,7 @@
         <div>
             <label for="description" class="block text-sm font-semibold text-slate-700 mb-1">Product Details / Description</label>
             <textarea id="description" name="description" rows="4"
+                      placeholder="Enter product features, material, and details..."
                       class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">{{ old('description') }}</textarea>
         </div>
 

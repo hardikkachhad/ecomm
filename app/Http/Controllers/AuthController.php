@@ -42,17 +42,14 @@ class AuthController extends Controller
 
         // If the user was trying to buy/checkout, return them to the intended page (e.g., cart)
         if ($request->session()->has('url.intended')) {
-            return redirect()->intended(route('home'))
-                ->with('success', 'Welcome back, ' . $user->name . '!');
+            return redirect()->intended(route('home'));
         }
 
-        if ($user->hasRole('admin')) {
-            return redirect()->route('admin.dashboard')
-                ->with('success', 'Logged in as Admin.');
+        if ($user->canAccessAdminPanel()) {
+            return redirect()->route($user->firstAdminRoute());
         }
 
-        return redirect()->route('home')
-            ->with('success', 'Welcome back, ' . $user->name . '!');
+        return redirect()->route('home');
     }
 
     public function showRegister(): View
@@ -94,13 +91,15 @@ class AuthController extends Controller
         $cart = CartStorage::get($request);
 
         Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         if (! empty($cart)) {
             CartStorage::put($request, $cart);
         }
 
-        return redirect()->route('home')->with('success', 'You have been logged out.');
+        return redirect()->route('login');
     }
 }

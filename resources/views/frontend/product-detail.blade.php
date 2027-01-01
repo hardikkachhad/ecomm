@@ -41,6 +41,7 @@
                 <div class="flex items-center gap-4">
                     <label for="quantity" class="text-sm font-semibold text-slate-700">Quantity:</label>
                     <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ max(1, $product->stock) }}"
+                           placeholder="Qty"
                            class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-center font-semibold focus:ring-2 focus:ring-indigo-500 outline-none">
                 </div>
 

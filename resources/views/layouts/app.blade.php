@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name', 'Ecomm Store'))</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
     <style>
@@ -17,8 +19,9 @@
         $cartCount = collect($cartSession)->sum('quantity');
     @endphp
 
-    <!-- Upper Header -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    @unless(request()->routeIs('login'))
+        <!-- Upper Header -->
+        <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 gap-4">
                 <!-- Brand -->
@@ -57,19 +60,18 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                         </svg>
                         <span>Cart</span>
-                        @if($cartCount > 0)
-                            <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white bg-indigo-600 rounded-full">
-                                {{ $cartCount }}
-                            </span>
-                        @endif
+                        <span id="header-cart-badge"
+                              class="{{ $cartCount > 0 ? 'inline-flex' : 'hidden' }} items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white bg-indigo-600 rounded-full">
+                            {{ $cartCount }}
+                        </span>
                     </a>
 
                     @auth
-                        @role('admin')
-                            <a href="{{ route('admin.dashboard') }}" class="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold transition">
+                        @if(auth()->user()->canAccessAdminPanel())
+                            <a href="{{ route(auth()->user()->firstAdminRoute()) }}" class="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold transition">
                                 Admin Panel
                             </a>
-                        @endrole
+                        @endif
 
                         <a href="{{ route('orders.index') }}" class="hidden sm:inline-block px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition">
                             My Orders
@@ -97,25 +99,11 @@
             </div>
         </div>
     </header>
+    @endunless
 
-    <!-- Flash Notifications -->
-    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
-        @if(session('success'))
-            <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 flex items-center justify-between">
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-        @if(session('warning'))
-            <div class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
-                {{ session('warning') }}
-            </div>
-        @endif
-        @if(session('error'))
-            <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
-                {{ session('error') }}
-            </div>
-        @endif
-        @if($errors->any())
+    <!-- Validation Errors -->
+    @if($errors->any())
+        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
             <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
                 <ul class="list-disc list-inside space-y-1">
                     @foreach($errors->all() as $error)
@@ -123,8 +111,8 @@
                     @endforeach
                 </ul>
             </div>
-        @endif
-    </div>
+        </div>
+    @endif
 
     <!-- Main Content -->
     <main class="flex-1">
@@ -146,6 +134,37 @@
             </div>
         </div>
     </footer>
+
+    <script>
+        window.updateHeaderCartBadge = function (count) {
+            const badge = document.getElementById('header-cart-badge');
+            if (!badge) return;
+            const total = Number(count || 0);
+            badge.textContent = String(total);
+            badge.classList.toggle('hidden', total <= 0);
+            badge.classList.toggle('inline-flex', total > 0);
+        };
+
+        window.showStoreAlert = function (icon, title, text) {
+            if (typeof Swal === 'undefined') return;
+            return Swal.fire({
+                icon,
+                title,
+                text,
+                timer: icon === 'error' ? undefined : 2200,
+                showConfirmButton: icon === 'error',
+                confirmButtonColor: '#4f46e5',
+            });
+        };
+
+        @if(session('success'))
+            window.showStoreAlert('success', 'Success!', @json(session('success')));
+        @elseif(session('warning'))
+            window.showStoreAlert('warning', 'Notice', @json(session('warning')));
+        @elseif(session('error'))
+            window.showStoreAlert('error', 'Oops!', @json(session('error')));
+        @endif
+    </script>
 
     @stack('scripts')
 </body>

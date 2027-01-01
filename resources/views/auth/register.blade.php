@@ -15,24 +15,28 @@
             <div>
                 <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">Full Name</label>
                 <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus
+                       placeholder="Enter your full name"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
             </div>
 
             <div>
                 <label for="email" class="block text-sm font-semibold text-slate-700 mb-1">Email Address</label>
                 <input id="email" type="email" name="email" value="{{ old('email') }}" required
+                       placeholder="Enter your email address"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
             </div>
 
             <div>
                 <label for="password" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
                 <input id="password" type="password" name="password" required
+                       placeholder="Enter password (min 6 characters)"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
             </div>
 
             <div>
                 <label for="password_confirmation" class="block text-sm font-semibold text-slate-700 mb-1">Confirm Password</label>
                 <input id="password_confirmation" type="password" name="password_confirmation" required
+                       placeholder="Re-enter your password"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
             </div>
 

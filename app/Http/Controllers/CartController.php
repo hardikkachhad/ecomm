@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Support\CartStorage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,36 +13,12 @@ class CartController extends Controller
 {
     public function index(Request $request): View
     {
-        $rawCart = CartStorage::get($request);
-        $cartItems = [];
-        $total = 0;
+        $summary = $this->buildCartSummary($request);
 
-        if (! empty($rawCart)) {
-            $products = Product::with('category')
-                ->whereIn('id', array_keys($rawCart))
-                ->where('is_active', true)
-                ->get()
-                ->keyBy('id');
-
-            foreach ($rawCart as $productId => $item) {
-                $product = $products->get((int) $productId);
-                if (! $product) {
-                    continue;
-                }
-
-                $quantity = max(1, (int) ($item['quantity'] ?? 1));
-                $subtotal = (float) $product->price * $quantity;
-                $total += $subtotal;
-
-                $cartItems[] = [
-                    'product' => $product,
-                    'quantity' => $quantity,
-                    'subtotal' => $subtotal,
-                ];
-            }
-        }
-
-        return view('frontend.cart', compact('cartItems', 'total'));
+        return view('frontend.cart', [
+            'cartItems' => $summary['items'],
+            'total' => $summary['total'],
+        ]);
     }
 
     public function add(Request $request, Product $product): RedirectResponse
@@ -70,16 +47,16 @@ class CartController extends Controller
             ->with('success', "{$product->name} added to your cart.");
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
         $cart = CartStorage::get($request);
+        $qty = $validated['quantity'];
 
         if (isset($cart[$product->id])) {
-            $qty = $validated['quantity'];
             if ($product->stock > 0 && $qty > $product->stock) {
                 $qty = $product->stock;
             }
@@ -87,25 +64,96 @@ class CartController extends Controller
             CartStorage::put($request, $cart);
         }
 
+        if ($request->expectsJson()) {
+            $summary = $this->buildCartSummary($request);
+            $itemSubtotal = (float) $product->price * $qty;
+
+            return response()->json([
+                'message' => 'Cart quantity updated.',
+                'quantity' => $qty,
+                'item_subtotal_formatted' => '₹' . number_format($itemSubtotal, 2),
+                'total_formatted' => '₹' . number_format($summary['total'], 2),
+                'cart_count' => $summary['count'],
+            ]);
+        }
+
         return redirect()->route('cart.index')
             ->with('success', 'Cart updated.');
     }
 
-    public function remove(Request $request, Product $product): RedirectResponse
+    public function remove(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         $cart = CartStorage::get($request);
         unset($cart[$product->id]);
         CartStorage::put($request, $cart);
 
+        if ($request->expectsJson()) {
+            $summary = $this->buildCartSummary($request);
+
+            return response()->json([
+                'message' => "{$product->name} removed from cart.",
+                'total_formatted' => '₹' . number_format($summary['total'], 2),
+                'cart_count' => $summary['count'],
+                'is_empty' => empty($summary['items']),
+            ]);
+        }
+
         return redirect()->route('cart.index')
             ->with('success', "{$product->name} removed from cart.");
     }
 
-    public function clear(Request $request): RedirectResponse
+    public function clear(Request $request): JsonResponse|RedirectResponse
     {
         CartStorage::clear($request);
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Cart cleared.',
+                'cart_count' => 0,
+            ]);
+        }
+
         return redirect()->route('cart.index')
             ->with('success', 'Cart cleared.');
+    }
+
+    private function buildCartSummary(Request $request): array
+    {
+        $rawCart = CartStorage::get($request);
+        $items = [];
+        $total = 0.0;
+        $count = 0;
+
+        if (! empty($rawCart)) {
+            $products = Product::with('category')
+                ->whereIn('id', array_keys($rawCart))
+                ->where('is_active', true)
+                ->get()
+                ->keyBy('id');
+
+            foreach ($rawCart as $productId => $item) {
+                $product = $products->get((int) $productId);
+                if (! $product) {
+                    continue;
+                }
+
+                $quantity = max(1, (int) ($item['quantity'] ?? 1));
+                $subtotal = (float) $product->price * $quantity;
+                $total += $subtotal;
+                $count += $quantity;
+
+                $items[] = [
+                    'product' => $product,
+                    'quantity' => $quantity,
+                    'subtotal' => $subtotal,
+                ];
+            }
+        }
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'count' => $count,
+        ];
     }
 }

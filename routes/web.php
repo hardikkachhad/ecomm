@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\EmailLogController as AdminEmailLogController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\RoleController as AdminRoleController;
+use App\Http\Controllers\Admin\SidebarItemController as AdminSidebarItemController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
@@ -33,7 +35,6 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
     ->name('logout');
 
 // Signed email link so clicking "View My Orders" in email opens the customer's My Orders page directly
@@ -49,17 +50,54 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}/success', [OrderController::class, 'success'])->name('orders.success');
 });
 
-// Admin Panel (Protected by Spatie 'admin' role)
-Route::middleware(['auth', 'role:admin'])
+// Admin Panel (Protected by Spatie per-section Permissions; 'admin' role bypasses via Gate::before)
+Route::middleware(['auth'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::resource('categories', AdminCategoryController::class)->except(['show']);
-        Route::resource('products', AdminProductController::class)->except(['show']);
-        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
-        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
-        Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
-        Route::get('/emails', [AdminEmailLogController::class, 'index'])->name('emails.index');
-        Route::delete('/emails', [AdminEmailLogController::class, 'clear'])->name('emails.clear');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+            ->middleware('permission:view dashboard')
+            ->name('dashboard');
+
+        Route::resource('categories', AdminCategoryController::class)
+            ->except(['show'])
+            ->middleware('permission:manage categories');
+
+        Route::resource('products', AdminProductController::class)
+            ->except(['show'])
+            ->middleware('permission:manage products');
+
+        Route::middleware('permission:manage orders')->group(function () {
+            Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+            Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+        });
+
+        Route::middleware('permission:manage sidebar')->group(function () {
+            Route::get('/sidebar-items', [AdminSidebarItemController::class, 'index'])->name('sidebar-items.index');
+            Route::post('/sidebar-items', [AdminSidebarItemController::class, 'store'])->name('sidebar-items.store');
+            Route::post('/sidebar-items/reorder', [AdminSidebarItemController::class, 'reorder'])->name('sidebar-items.reorder');
+            Route::put('/sidebar-items/{sidebarItem}', [AdminSidebarItemController::class, 'update'])->name('sidebar-items.update');
+            Route::delete('/sidebar-items/{sidebarItem}', [AdminSidebarItemController::class, 'destroy'])->name('sidebar-items.destroy');
+        });
+
+        Route::middleware('permission:manage roles')->group(function () {
+            Route::get('/roles', [AdminRoleController::class, 'index'])->name('roles.index');
+            Route::post('/permissions', [AdminRoleController::class, 'storePermission'])->name('permissions.store');
+            Route::put('/permissions/{permission}', [AdminRoleController::class, 'updatePermission'])->name('permissions.update');
+            Route::delete('/permissions/{permission}', [AdminRoleController::class, 'destroyPermission'])->name('permissions.destroy');
+            Route::put('/roles/{role}', [AdminRoleController::class, 'update'])->name('roles.update');
+            Route::delete('/roles/{role}', [AdminRoleController::class, 'destroy'])->name('roles.destroy');
+        });
+
+        Route::post('/roles', [AdminRoleController::class, 'store'])
+            ->middleware('permission:manage users|manage roles')
+            ->name('roles.store');
+
+        Route::middleware('permission:manage users')->group(function () {
+            Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+            Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+            Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+            Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+        });
     });

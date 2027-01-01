@@ -35,7 +35,7 @@ class HomeController extends Controller
             });
         }
 
-        $products = $productsQuery->get();
+        $products = $productsQuery->paginate(6)->withQueryString();
 
         // Slider showcases top latest active products alongside curated headlines
         $sliderProducts = Product::with('category')

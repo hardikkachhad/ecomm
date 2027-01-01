@@ -6,18 +6,21 @@
 @section('content')
 <!-- Stats Cards -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+    <a href="{{ auth()->user()->can('manage categories') ? route('admin.categories.index') : '#' }}"
+       class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-indigo-300 hover:shadow transition block">
         <span class="text-xs font-bold uppercase text-slate-400">Categories</span>
         <p class="text-3xl font-extrabold text-slate-900 mt-1">{{ $stats['categories'] }}</p>
-    </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+    </a>
+    <a href="{{ auth()->user()->can('manage products') ? route('admin.products.index') : '#' }}"
+       class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-indigo-300 hover:shadow transition block">
         <span class="text-xs font-bold uppercase text-slate-400">Products</span>
         <p class="text-3xl font-extrabold text-slate-900 mt-1">{{ $stats['products'] }}</p>
-    </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+    </a>
+    <a href="{{ auth()->user()->can('manage orders') ? route('admin.orders.index') : '#' }}"
+       class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-indigo-300 hover:shadow transition block">
         <span class="text-xs font-bold uppercase text-slate-400">Total Orders</span>
         <p class="text-3xl font-extrabold text-indigo-600 mt-1">{{ $stats['orders'] }}</p>
-    </div>
+    </a>
     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <span class="text-xs font-bold uppercase text-slate-400">Items Purchased</span>
         <p class="text-3xl font-extrabold text-emerald-600 mt-1">{{ $stats['items_sold'] }}</p>
@@ -32,7 +35,9 @@
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h2 class="text-lg font-bold text-slate-900">Recently Purchased Products</h2>
-        <a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-indigo-600 hover:underline">View All Orders &rarr;</a>
+        @can('manage orders')
+            <a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-indigo-600 hover:underline">View All Orders &rarr;</a>
+        @endcan
     </div>
 
     <div class="overflow-x-auto">
@@ -58,9 +63,13 @@
                             </div>
                         </td>
                         <td class="px-6 py-3 font-semibold text-indigo-600">
-                            <a href="{{ route('admin.orders.show', $item->order) }}" class="hover:underline">
-                                {{ $item->order->order_number }}
-                            </a>
+                            @can('manage orders')
+                                <a href="{{ route('admin.orders.show', $item->order) }}" class="hover:underline">
+                                    {{ $item->order->order_number }}
+                                </a>
+                            @else
+                                <span>{{ $item->order->order_number }}</span>
+                            @endcan
                         </td>
                         <td class="px-6 py-3">
                             <span class="font-medium text-slate-800">{{ $item->order->customer_name }}</span>

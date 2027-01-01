@@ -65,7 +65,7 @@
         </div>
 
         <div class="mt-6">
-            {{ $orders->links() }}
+            @include('partials.pagination', ['paginator' => $orders])
         </div>
     @endif
 </div>

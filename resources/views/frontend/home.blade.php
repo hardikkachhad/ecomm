@@ -176,6 +176,10 @@
                 </div>
             @endforeach
         </div>
+
+        <div class="mt-8">
+            @include('partials.pagination', ['paginator' => $products])
+        </div>
     @endif
 </section>
 @endsection
@@ -211,7 +215,14 @@
             dot.addEventListener('click', () => goToSlide(Number(dot.dataset.slide)));
         });
 
-        setInterval(() => goToSlide(current + 1), 4500);
+        const sliderEl = document.getElementById('hero-slider');
+        let autoSlideTimer = setInterval(() => goToSlide(current + 1), 4500);
+
+        sliderEl?.addEventListener('mouseenter', () => clearInterval(autoSlideTimer));
+        sliderEl?.addEventListener('mouseleave', () => {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = setInterval(() => goToSlide(current + 1), 4500);
+        });
     })();
 </script>
 @endpush
