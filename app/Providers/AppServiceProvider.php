@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
 use App\Models\SidebarItem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
 
             SidebarItem::ensureDefaultsExist();
             $items = SidebarItem::where('is_active', true)
+                ->where(function ($q) {
+                    $q->whereNull('route_name')
+                        ->orWhere('route_name', '!=', 'admin.sidebar-items.index');
+                })
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get();
@@ -47,6 +53,21 @@ class AppServiceProvider extends ServiceProvider
             })->values();
 
             $view->with('adminSidebarItems', $visible);
+        });
+
+        View::composer('layouts.app', function ($view): void {
+            if (! Schema::hasTable('categories')) {
+                $view->with('headerCategories', collect());
+
+                return;
+            }
+
+            Category::ensureStatusColumnExists();
+            $headerCategories = Category::where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug']);
+
+            $view->with('headerCategories', $headerCategories);
         });
     }
 }

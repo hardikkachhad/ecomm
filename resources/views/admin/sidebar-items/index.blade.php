@@ -1,16 +1,16 @@
 @extends('layouts.admin')
 
-@section('title', 'Sidebar Menu')
+@section('title', 'Sidebar Menu - Admin | GAP Publications House')
 @section('header', 'Dynamic Sidebar Menu')
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-4">
     <div class="flex items-center gap-3">
         <h2 class="text-lg font-extrabold text-slate-900">Sidebar Menu Items</h2>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">{{ $items->total() }} Items</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/70">{{ $items->total() }} Items</span>
     </div>
     <button type="button" id="open-add-sidebar"
-            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-orange-500 hover:from-blue-700 hover:to-orange-600 text-white text-sm font-bold shadow-sm transition">
         + Add Sidebar Menu
     </button>
 </div>
@@ -32,79 +32,81 @@
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-xs whitespace-nowrap">
                 <tr>
-                    <th class="px-4 py-3 w-12">Drag</th>
-                    <th class="px-6 py-3">Order</th>
-                    <th class="px-6 py-3">Menu Title</th>
-                    <th class="px-6 py-3">Route / URL</th>
-                    <th class="px-6 py-3">Permission</th>
-                    <th class="px-6 py-3">Status</th>
-                    <th class="px-6 py-3 text-right">Actions</th>
+                    <th class="px-3 py-3 w-10">Drag</th>
+                    <th class="px-3 py-3">Order</th>
+                    <th class="px-3.5 py-3">Menu Title</th>
+                    <th class="px-3.5 py-3">Route / URL</th>
+                    <th class="px-3.5 py-3">Permission</th>
+                    <th class="px-3.5 py-3">Status</th>
+                    <th class="px-3.5 py-3 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody id="sidebar-tbody" class="divide-y divide-slate-100">
                 @forelse($items as $item)
                     <tr id="sidebar-row-{{ $item->id }}" draggable="true" data-id="{{ $item->id }}"
-                        class="sidebar-draggable-row hover:bg-slate-50 transition cursor-grab active:cursor-grabbing">
-                        <td class="px-4 py-3 text-slate-400 select-none" title="Drag to reorder">
+                        class="sidebar-draggable-row hover:bg-slate-50 transition cursor-grab active:cursor-grabbing align-middle">
+                        <td class="px-3 py-3 text-slate-400 select-none whitespace-nowrap" title="Drag to reorder">
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M7 4a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM7 8.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM7 13a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"/>
                             </svg>
                         </td>
-                        <td class="sidebar-order-cell px-6 py-3 font-bold text-slate-500">{{ $item->sort_order }}</td>
-                        <td class="px-6 py-3 font-bold text-slate-900">{{ $item->title }}</td>
-                        <td class="px-6 py-3 text-xs text-slate-500">
+                        <td class="sidebar-order-cell px-3 py-3 font-bold text-slate-500 whitespace-nowrap">{{ $item->sort_order }}</td>
+                        <td class="px-3.5 py-3 font-bold text-slate-900 whitespace-nowrap">{{ $item->title }}</td>
+                        <td class="px-3.5 py-3 text-xs text-slate-500">
                             @if($item->route_name)
-                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">{{ $item->route_name }}</span>
+                                <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold break-words">{{ $item->route_name }}</span>
                             @elseif($item->url && $item->url !== '#')
-                                <span>{{ $item->url }}</span>
+                                <span class="break-words">{{ $item->url }}</span>
                             @else
-                                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">No URL (404)</span>
+                                <span class="inline-block px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 font-semibold whitespace-nowrap">No URL (404)</span>
                             @endif
                         </td>
-                        <td class="px-6 py-3 whitespace-nowrap">
+                        <td class="px-3.5 py-3 whitespace-nowrap">
                             @if($item->permission_name)
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>
                                     {{ ucwords($item->permission_name) }}
                                 </span>
                             @else
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
                                     All Panel Users
                                 </span>
                             @endif
                         </td>
-                        <td class="px-6 py-3">
+                        <td class="px-3.5 py-3 whitespace-nowrap">
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $item->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
                                 {{ $item->is_active ? 'Active' : 'Hidden' }}
                             </span>
                         </td>
-                        <td class="px-6 py-3 text-right space-x-2 whitespace-nowrap">
-                            <button type="button"
-                                    class="edit-sidebar-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"
-                                    data-id="{{ $item->id }}"
-                                    data-title="{{ $item->title }}"
-                                    data-route-name="{{ $item->route_name ?? '' }}"
-                                    data-url="{{ $item->url ?? '' }}"
-                                    data-permission-name="{{ $item->permission_name ?? '' }}"
-                                    data-sort-order="{{ $item->sort_order }}"
-                                    data-is-active="{{ $item->is_active ? '1' : '0' }}"
-                                    data-update-url="{{ route('admin.sidebar-items.update', $item) }}">
-                                Edit
-                            </button>
-                            <button type="button"
-                                    class="delete-sidebar-btn px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs"
-                                    data-id="{{ $item->id }}"
-                                    data-delete-url="{{ route('admin.sidebar-items.destroy', $item) }}">
-                                Delete
-                            </button>
+                        <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end gap-2">
+                                <button type="button"
+                                        class="edit-sidebar-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"
+                                        data-id="{{ $item->id }}"
+                                        data-title="{{ $item->title }}"
+                                        data-route-name="{{ $item->route_name ?? '' }}"
+                                        data-url="{{ $item->url ?? '' }}"
+                                        data-permission-name="{{ $item->permission_name ?? '' }}"
+                                        data-sort-order="{{ $item->sort_order }}"
+                                        data-is-active="{{ $item->is_active ? '1' : '0' }}"
+                                        data-update-url="{{ route('admin.sidebar-items.update', $item) }}">
+                                    Edit
+                                </button>
+                                <button type="button"
+                                        class="delete-sidebar-btn px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs"
+                                        data-id="{{ $item->id }}"
+                                        data-delete-url="{{ route('admin.sidebar-items.destroy', $item) }}">
+                                    Delete
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 @empty
                     <tr id="sidebar-empty-row">
-                        <td colspan="7" class="px-6 py-8 text-center text-slate-500">No sidebar items found.</td>
+                        <td colspan="7" class="px-3.5 py-8 text-center text-slate-500">No sidebar items found.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -116,21 +118,20 @@
     @include('partials.pagination', ['paginator' => $items])
 </div>
 
-<!-- Add / Edit Sidebar Menu Popup Modal -->
-<div id="sidebar-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden my-8">
-        <div class="px-6 py-5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
+<div id="sidebar-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="px-6 py-5 bg-gradient-to-r from-blue-600 to-orange-500 text-white flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold text-lg">S</div>
                 <div>
                     <h2 id="sidebar-modal-title" class="text-lg font-extrabold">Add Sidebar Menu</h2>
-                    <p class="text-xs text-indigo-100">Sidebar Navigation Item</p>
+                    <p class="text-xs text-blue-100">Sidebar Navigation Item</p>
                 </div>
             </div>
             <button type="button" id="close-sidebar-modal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl font-bold transition">&times;</button>
         </div>
 
-        <form id="sidebar-modal-form" class="p-6 space-y-4">
+        <form id="sidebar-modal-form" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
             <div id="sidebar-modal-errors" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-800 space-y-1"></div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -138,14 +139,14 @@
                     <label for="modal-sidebar-title" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Menu Title</label>
                     <input id="modal-sidebar-title" type="text" name="title" required
                            placeholder="e.g. Reports, Storefront, Coupons"
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm capitalize focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm capitalize focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
 
                 <div>
                     <label for="modal-sidebar-order" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Sort Order</label>
                     <input id="modal-sidebar-order" type="number" min="0" name="sort_order" value="8"
                            placeholder="e.g. 1, 2, 3..."
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
             </div>
 
@@ -154,14 +155,14 @@
                     <label for="modal-sidebar-route" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Route Name (Optional)</label>
                     <input id="modal-sidebar-route" type="text" name="route_name"
                            placeholder="e.g. admin.dashboard or home"
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
 
                 <div>
                     <label for="modal-sidebar-url" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Custom URL (Optional)</label>
                     <input id="modal-sidebar-url" type="text" name="url"
                            placeholder="e.g. /admin/orders or /"
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                 </div>
             </div>
 
@@ -169,7 +170,7 @@
                 <label for="modal-sidebar-permission" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Required Permission (Optional)</label>
                 <div class="relative">
                     <select id="modal-sidebar-permission" name="permission_name"
-                            class="w-full appearance-none pl-4 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            class="w-full appearance-none pl-4 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                         <option value="">All Admin Panel Users (No restriction)</option>
                         @foreach($permissions as $perm)
                             <option value="{{ $perm->name }}">{{ ucwords($perm->name) }}</option>
@@ -184,7 +185,7 @@
 
             <label class="inline-flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
                 <input id="modal-sidebar-active" type="checkbox" name="is_active" value="1" checked
-                       class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                       class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                 <span class="text-sm font-semibold text-slate-700">Show item in sidebar</span>
             </label>
 
@@ -192,7 +193,7 @@
                 <button type="button" id="cancel-sidebar-modal" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
                     Cancel
                 </button>
-                <button type="submit" id="sidebar-submit-btn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+                <button type="submit" id="sidebar-submit-btn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
                     Save Menu Item
                 </button>
             </div>
@@ -253,64 +254,63 @@
 
             errorsEl.classList.add('hidden');
             errorsEl.innerHTML = '';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            titleInput.focus();
+            window.openAdminModal(modal, titleInput);
         }
 
         function closeModal() {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            window.closeAdminModal(modal);
         }
 
         function renderRow(item) {
             const routeCell = item.route_name
-                ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(item.route_name)}</span>`
+                ? `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold break-words">${escapeHtml(item.route_name)}</span>`
                 : (item.url && item.url !== '#'
-                    ? `<span>${escapeHtml(item.url)}</span>`
-                    : '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">No URL (404)</span>');
+                    ? `<span class="break-words">${escapeHtml(item.url)}</span>`
+                    : '<span class="inline-block px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 font-semibold whitespace-nowrap">No URL (404)</span>');
 
             const permCell = item.permission_name
-                ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>${escapeHtml(ucwords(item.permission_name))}</span>`
-                : '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>All Panel Users</span>';
+                ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>${escapeHtml(ucwords(item.permission_name))}</span>`
+                : '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>All Panel Users</span>';
 
             const statusClass = item.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500';
             const statusLabel = item.is_active ? 'Active' : 'Hidden';
 
             return `
                 <tr id="sidebar-row-${item.id}" draggable="true" data-id="${item.id}"
-                    class="sidebar-draggable-row hover:bg-slate-50 transition cursor-grab active:cursor-grabbing">
-                    <td class="px-4 py-3 text-slate-400 select-none" title="Drag to reorder">
+                    class="sidebar-draggable-row hover:bg-slate-50 transition cursor-grab active:cursor-grabbing align-middle">
+                    <td class="px-3 py-3 text-slate-400 select-none whitespace-nowrap" title="Drag to reorder">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M7 4a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM7 8.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM7 13a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm6 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"/>
                         </svg>
                     </td>
-                    <td class="sidebar-order-cell px-6 py-3 font-bold text-slate-500">${Number(item.sort_order)}</td>
-                    <td class="px-6 py-3 font-bold text-slate-900">${escapeHtml(item.title)}</td>
-                    <td class="px-6 py-3 text-xs text-slate-500">${routeCell}</td>
-                    <td class="px-6 py-3">${permCell}</td>
-                    <td class="px-6 py-3">
+                    <td class="sidebar-order-cell px-3 py-3 font-bold text-slate-500 whitespace-nowrap">${Number(item.sort_order)}</td>
+                    <td class="px-3.5 py-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.title)}</td>
+                    <td class="px-3.5 py-3 text-xs text-slate-500">${routeCell}</td>
+                    <td class="px-3.5 py-3 whitespace-nowrap">${permCell}</td>
+                    <td class="px-3.5 py-3 whitespace-nowrap">
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusClass}">${statusLabel}</span>
                     </td>
-                    <td class="px-6 py-3 text-right space-x-2 whitespace-nowrap">
-                        <button type="button"
-                                class="edit-sidebar-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"
-                                data-id="${item.id}"
-                                data-title="${escapeHtml(item.title)}"
-                                data-route-name="${escapeHtml(item.route_name)}"
-                                data-url="${escapeHtml(item.url)}"
-                                data-permission-name="${escapeHtml(item.permission_name)}"
-                                data-sort-order="${Number(item.sort_order)}"
-                                data-is-active="${item.is_active ? '1' : '0'}"
-                                data-update-url="${escapeHtml(item.update_url)}">
-                            Edit
-                        </button>
-                        <button type="button"
-                                class="delete-sidebar-btn px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs"
-                                data-id="${item.id}"
-                                data-delete-url="${escapeHtml(item.delete_url)}">
-                            Delete
-                        </button>
+                    <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center justify-end gap-2">
+                            <button type="button"
+                                    class="edit-sidebar-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"
+                                    data-id="${item.id}"
+                                    data-title="${escapeHtml(item.title)}"
+                                    data-route-name="${escapeHtml(item.route_name)}"
+                                    data-url="${escapeHtml(item.url)}"
+                                    data-permission-name="${escapeHtml(item.permission_name)}"
+                                    data-sort-order="${Number(item.sort_order)}"
+                                    data-is-active="${item.is_active ? '1' : '0'}"
+                                    data-update-url="${escapeHtml(item.update_url)}">
+                                Edit
+                            </button>
+                            <button type="button"
+                                    class="delete-sidebar-btn px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs"
+                                    data-id="${item.id}"
+                                    data-delete-url="${escapeHtml(item.delete_url)}">
+                                Delete
+                            </button>
+                        </div>
                     </td>
                 </tr>
             `;

@@ -1,23 +1,23 @@
 @extends('layouts.app')
 
-@section('title', 'My Orders - EcommShop')
+@section('title', 'My Orders - GAP Publications House')
 
 @section('content')
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div class="flex items-center justify-between mb-8">
-        <h1 class="text-3xl font-extrabold text-slate-900">My Orders</h1>
-        <a href="{{ route('home') }}" class="text-sm font-semibold text-indigo-600 hover:underline">&larr; Back to Shop</a>
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-blue-950">My Orders</h1>
+        <a href="{{ route('home') }}" class="text-sm font-semibold text-blue-600 hover:text-orange-600 hover:underline">&larr; Back to Shop</a>
     </div>
 
     @if($orders->isEmpty())
-        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center">
             <p class="text-lg font-semibold text-slate-700">You haven't placed any orders yet.</p>
-            <a href="{{ route('home') }}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Shop Now</a>
+            <a href="{{ route('home') }}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold">Shop Now</a>
         </div>
     @else
         <div class="space-y-5">
             @foreach($orders as $order)
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                         <div>
                             <span class="text-xs text-slate-400 uppercase font-bold">Order Number</span>
@@ -39,10 +39,10 @@
                             @endif
                         </div>
                         <div class="flex items-center gap-4">
-                            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-indigo-50 text-indigo-700">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
                                 {{ $order->status }}
                             </span>
-                            <span class="text-lg font-extrabold text-slate-900">₹{{ number_format($order->total_amount, 2) }}</span>
+                            <span class="text-lg font-extrabold text-blue-950">₹{{ number_format($order->total_amount, 2) }}</span>
                         </div>
                     </div>
 

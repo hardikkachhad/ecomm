@@ -127,7 +127,7 @@ class SidebarItem extends Model
                 'url' => '/admin/sidebar-items',
                 'permission_name' => 'manage sidebar',
                 'sort_order' => 7,
-                'is_active' => true,
+                'is_active' => false,
             ],
         ];
     }

@@ -1,26 +1,26 @@
 @extends('layouts.admin')
 
-@section('title', 'Order Details - Admin')
+@section('title', 'Order ' . $order->order_number . ' - Admin | GAP Publications House')
 @section('header', 'Order ' . $order->order_number)
 
 @section('content')
 <div class="max-w-4xl space-y-6">
-    <div class="flex items-center justify-between">
-        <a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-indigo-600 hover:underline">&larr; Back to All Orders</a>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-blue-600 hover:text-orange-600 hover:underline">&larr; Back to All Orders</a>
 
-        <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="flex flex-wrap items-center gap-2">
+        <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
             @csrf
             @method('PATCH')
             <input type="text" name="tracking_id" value="{{ old('tracking_id', $order->tracking_id) }}"
                    placeholder="Tracking ID (auto if empty)"
-                   class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                   class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
             <select id="status" name="status"
-                    class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+                    class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:ring-2 focus:ring-blue-500 outline-none">
                 @foreach(['pending' => 'Pending', 'processing' => 'Processing', 'completed' => 'Completed (Success)', 'cancelled' => 'Cancelled'] as $value => $label)
                     <option value="{{ $value }}" @selected($order->status === $value)>{{ $label }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+            <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold">
                 Update &amp; Notify
             </button>
         </form>
@@ -79,7 +79,7 @@
 
         <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
             <span class="font-bold text-slate-700">Order Total</span>
-            <span class="text-2xl font-extrabold text-indigo-600">₹{{ number_format($order->total_amount, 2) }}</span>
+            <span class="text-2xl font-extrabold text-blue-600">₹{{ number_format($order->total_amount, 2) }}</span>
         </div>
     </div>
 </div>

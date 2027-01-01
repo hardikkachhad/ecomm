@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Order Confirmed - EcommShop')
+@section('title', 'Order Confirmed - GAP Publications House')
 
 @section('content')
-<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-6">
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
+    <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-6">
         <div class="text-center space-y-2">
             <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
                 <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -53,14 +53,14 @@
 
         <div class="flex items-center justify-between pt-4 border-t border-slate-200">
             <span class="text-lg font-bold text-slate-900">Total Paid</span>
-            <span class="text-2xl font-extrabold text-indigo-600">₹{{ number_format($order->total_amount, 2) }}</span>
+            <span class="text-2xl font-extrabold text-blue-600">₹{{ number_format($order->total_amount, 2) }}</span>
         </div>
 
         <div class="flex flex-wrap justify-center gap-3 pt-2">
-            <a href="{{ route('home') }}" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+            <a href="{{ route('home') }}" class="px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm transition">
                 Continue Shopping
             </a>
-            <a href="{{ route('orders.index') }}" class="px-6 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+            <a href="{{ route('orders.index') }}" class="px-6 py-3 rounded-xl border border-blue-200 hover:bg-blue-50 text-blue-700 font-semibold text-sm transition">
                 View My Orders
             </a>
         </div>

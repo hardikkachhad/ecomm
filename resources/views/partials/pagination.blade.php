@@ -17,7 +17,7 @@
                 </span>
             @else
                 <a href="{{ $paginator->previousPageUrl() }}"
-                   class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 font-semibold text-xs transition">
+                   class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 font-semibold text-xs transition">
                     &laquo; Prev
                 </a>
             @endif
@@ -30,7 +30,7 @@
             @endphp
 
             @if($startPage > 1)
-                <a href="{{ $paginator->url(1) }}" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-indigo-50 text-xs font-semibold">1</a>
+                <a href="{{ $paginator->url(1) }}" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-orange-50 hover:text-orange-600 text-xs font-semibold">1</a>
                 @if($startPage > 2)
                     <span class="px-1.5 text-slate-400 text-xs">...</span>
                 @endif
@@ -38,12 +38,12 @@
 
             @for($page = $startPage; $page <= $endPage; $page++)
                 @if($page === $currentPage)
-                    <span class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-sm">
+                    <span class="px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-sm">
                         {{ $page }}
                     </span>
                 @else
                     <a href="{{ $paginator->url($page) }}"
-                       class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 font-semibold text-xs transition">
+                       class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 font-semibold text-xs transition">
                         {{ $page }}
                     </a>
                 @endif
@@ -53,12 +53,12 @@
                 @if($endPage < $lastPage - 1)
                     <span class="px-1.5 text-slate-400 text-xs">...</span>
                 @endif
-                <a href="{{ $paginator->url($lastPage) }}" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-indigo-50 text-xs font-semibold">{{ $lastPage }}</a>
+                <a href="{{ $paginator->url($lastPage) }}" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-orange-50 hover:text-orange-600 text-xs font-semibold">{{ $lastPage }}</a>
             @endif
 
             @if($paginator->hasMorePages())
                 <a href="{{ $paginator->nextPageUrl() }}"
-                   class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 font-semibold text-xs transition">
+                   class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 font-semibold text-xs transition">
                     Next &raquo;
                 </a>
             @else

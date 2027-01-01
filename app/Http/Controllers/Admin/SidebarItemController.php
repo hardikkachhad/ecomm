@@ -174,6 +174,10 @@ class SidebarItemController extends Controller
         $user = Auth::user();
 
         return SidebarItem::where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('route_name')
+                    ->orWhere('route_name', '!=', 'admin.sidebar-items.index');
+            })
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()

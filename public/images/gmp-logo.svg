@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+    <rect width="120" height="120" rx="22" fill="#FFFFFF"/>
+    <!-- Open Book Emblem (Vibrant Orange) -->
+    <g stroke="#F97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Inner Left Page -->
+        <path d="M60 32C50 23 36 22 25 23V66C36 65 50 67 60 75"/>
+        <!-- Inner Right Page -->
+        <path d="M60 32C70 23 84 22 95 23V66C84 65 70 67 60 75"/>
+        <!-- Outer Left Cover -->
+        <path d="M25 30H18V73C32 72 47 73 60 79"/>
+        <!-- Outer Right Cover -->
+        <path d="M95 30H102V73C88 72 73 73 60 79"/>
+        <!-- Center Spine -->
+        <line x1="60" y1="32" x2="60" y2="79"/>
+    </g>
+    <ellipse cx="60" cy="79" rx="7.5" ry="3.2" fill="#F97316"/>
+    <!-- GMP Monogram (Royal Blue) -->
+    <text x="60" y="106" text-anchor="middle" fill="#2563EB"
+          font-family="Inter, Arial, Helvetica, sans-serif"
+          font-weight="900" font-size="27" letter-spacing="1.5">GMP</text>
+</svg>

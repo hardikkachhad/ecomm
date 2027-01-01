@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Support\CartStorage;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,9 @@ class CartController extends Controller
 
     public function add(Request $request, Product $product): RedirectResponse
     {
-        abort_unless($product->is_active, 404);
+        Category::ensureStatusColumnExists();
+        $product->load('category');
+        abort_unless($product->is_active && ($product->category?->is_active ?? false), 404);
 
         $quantity = max(1, (int) $request->input('quantity', 1));
         $cart = CartStorage::get($request);
@@ -125,9 +128,11 @@ class CartController extends Controller
         $count = 0;
 
         if (! empty($rawCart)) {
+            Category::ensureStatusColumnExists();
             $products = Product::with('category')
                 ->whereIn('id', array_keys($rawCart))
                 ->where('is_active', true)
+                ->whereHas('category', fn ($q) => $q->where('is_active', true))
                 ->get()
                 ->keyBy('id');
 

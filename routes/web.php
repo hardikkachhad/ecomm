@@ -13,11 +13,9 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
-// Frontend Storefront
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/products/{product:slug}', [HomeController::class, 'show'])->name('products.show');
 
-// Cart Routes (Guests can add/view cart; must login before buying)
 Route::prefix('cart')->name('cart.')->group(function () {
     Route::get('/', [CartController::class, 'index'])->name('index');
     Route::post('/add/{product}', [CartController::class, 'add'])->name('add');
@@ -26,7 +24,6 @@ Route::prefix('cart')->name('cart.')->group(function () {
     Route::delete('/clear', [CartController::class, 'clear'])->name('clear');
 });
 
-// Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
@@ -37,12 +34,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
-// Signed email link so clicking "View My Orders" in email opens the customer's My Orders page directly
 Route::get('/my-orders/{order}', [OrderController::class, 'showFromEmail'])
     ->middleware('signed')
     ->name('orders.email_view');
 
-// Authenticated Customer Checkout & Orders (must login before buying)
 Route::middleware('auth')->group(function () {
     Route::get('/checkout/buy', fn () => redirect()->route('cart.index'));
     Route::post('/checkout/buy', [OrderController::class, 'buy'])->name('checkout.buy');
@@ -50,7 +45,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}/success', [OrderController::class, 'success'])->name('orders.success');
 });
 
-// Admin Panel (Protected by Spatie per-section Permissions; 'admin' role bypasses via Gate::before)
 Route::middleware(['auth'])
     ->prefix('admin')
     ->name('admin.')
@@ -59,13 +53,19 @@ Route::middleware(['auth'])
             ->middleware('permission:view dashboard')
             ->name('dashboard');
 
-        Route::resource('categories', AdminCategoryController::class)
-            ->except(['show'])
-            ->middleware('permission:manage categories');
+        Route::middleware('permission:manage categories')->group(function () {
+            Route::resource('categories', AdminCategoryController::class)->except(['show']);
+            Route::patch('categories/{category}/toggle-status', [AdminCategoryController::class, 'toggleStatus'])
+                ->name('categories.toggle-status');
+        });
 
-        Route::resource('products', AdminProductController::class)
-            ->except(['show'])
-            ->middleware('permission:manage products');
+        Route::middleware('permission:manage products')->group(function () {
+            Route::post('products/reorder', [AdminProductController::class, 'reorder'])
+                ->name('products.reorder');
+            Route::resource('products', AdminProductController::class)->except(['show']);
+            Route::patch('products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus'])
+                ->name('products.toggle-status');
+        });
 
         Route::middleware('permission:manage orders')->group(function () {
             Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');

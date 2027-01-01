@@ -14,36 +14,36 @@
         </svg>
         <input type="text" name="search" value="{{ $currentSearch }}"
                placeholder="{{ $searchPlaceholder ?? 'Search records...' }}"
-               class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+               class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
         <select name="sort" onchange="this.form.submit()"
-                class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-medium text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none">
+                class="w-full sm:w-auto px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-medium text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none">
             @foreach($sortOptions as $field => $label)
                 <option value="{{ $field }}" @selected($currentSort === $field)>Sort: {{ $label }}</option>
             @endforeach
         </select>
 
         <select name="dir" onchange="this.form.submit()"
-                class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-medium text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none">
+                class="w-full sm:w-auto px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-medium text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none">
             <option value="desc" @selected($currentDir === 'desc')>Descending</option>
             <option value="asc" @selected($currentDir === 'asc')>Ascending</option>
         </select>
 
         <select name="per_page" onchange="this.form.submit()"
-                class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-medium text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none">
+                class="w-full sm:w-auto px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-medium text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none">
             @foreach([5, 10, 25, 50] as $size)
                 <option value="{{ $size }}" @selected($currentPerPage === $size)>Show: {{ $size }}</option>
             @endforeach
         </select>
 
-        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
             Search
         </button>
 
         @if($hasFilters)
-            <a href="{{ $action }}" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition">
+            <a href="{{ $action }}" class="col-span-2 sm:col-span-1 text-center px-3.5 py-2 rounded-xl border border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100 text-sm font-semibold transition">
                 Reset
             </a>
         @endif

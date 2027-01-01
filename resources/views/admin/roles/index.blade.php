@@ -1,16 +1,16 @@
 @extends('layouts.admin')
 
-@section('title', 'Permissions - Admin')
+@section('title', 'Permissions - Admin | GAP Publications House')
 @section('header', 'Permissions Management')
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-4">
     <div class="flex items-center gap-3">
         <h2 class="text-lg font-extrabold text-slate-900">Permissions List</h2>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">{{ $permissions->total() }} Permissions</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/70">{{ $permissions->total() }} Permissions</span>
     </div>
     <button type="button" id="open-add-permission"
-            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-orange-500 hover:from-blue-700 hover:to-orange-600 text-white text-sm font-bold shadow-sm transition">
         + Add Permission
     </button>
 </div>
@@ -30,13 +30,13 @@
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-xs whitespace-nowrap">
                 <tr>
-                    <th class="px-6 py-3">ID</th>
-                    <th class="px-6 py-3">Permission Title</th>
-                    <th class="px-6 py-3">Permission Key</th>
-                    <th class="px-6 py-3">Assigned Roles</th>
-                    <th class="px-6 py-3 text-right">Actions</th>
+                    <th class="px-4 py-3">ID</th>
+                    <th class="px-4 py-3">Permission Title</th>
+                    <th class="px-4 py-3">Permission Key</th>
+                    <th class="px-4 py-3">Assigned Roles</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody id="permissions-tbody" class="divide-y divide-slate-100">
@@ -44,40 +44,42 @@
                     @php
                         $isCore = in_array($perm->name, \App\Support\PermissionCatalog::ALL, true);
                     @endphp
-                    <tr id="permission-row-{{ $perm->id }}" class="hover:bg-slate-50">
-                        <td class="px-6 py-3.5 text-slate-500 font-semibold">#{{ $perm->id }}</td>
-                        <td class="px-6 py-3.5 font-bold text-slate-900">
+                    <tr id="permission-row-{{ $perm->id }}" class="hover:bg-slate-50 align-middle">
+                        <td class="px-4 py-3.5 text-slate-500 font-semibold whitespace-nowrap">#{{ $perm->id }}</td>
+                        <td class="px-4 py-3.5 font-bold text-slate-900">
                             {{ ucwords($perm->name) }}
                             @if($isCore)
-                                <span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Core</span>
+                                <span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Core</span>
                             @endif
                         </td>
-                        <td class="px-6 py-3.5">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                        <td class="px-4 py-3.5 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>
                                 {{ $perm->name }}
                             </span>
                         </td>
-                        <td class="px-6 py-3.5">
+                        <td class="px-4 py-3.5 whitespace-nowrap">
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">
                                 {{ $perm->roles_count }} Roles
                             </span>
                         </td>
-                        <td class="px-6 py-3.5 text-right space-x-2 whitespace-nowrap">
+                        <td class="px-4 py-3.5 text-right whitespace-nowrap">
                             @if(! $isCore)
-                                <button type="button"
-                                        class="edit-permission-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"
-                                        data-id="{{ $perm->id }}"
-                                        data-name="{{ $perm->name }}"
-                                        data-update-url="{{ route('admin.permissions.update', $perm) }}">
-                                    Edit
-                                </button>
-                                <button type="button"
-                                        class="delete-permission-btn px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs"
-                                        data-id="{{ $perm->id }}"
-                                        data-delete-url="{{ route('admin.permissions.destroy', $perm) }}">
-                                    Delete
-                                </button>
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    <button type="button"
+                                            class="edit-permission-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"
+                                            data-id="{{ $perm->id }}"
+                                            data-name="{{ $perm->name }}"
+                                            data-update-url="{{ route('admin.permissions.update', $perm) }}">
+                                        Edit
+                                    </button>
+                                    <button type="button"
+                                            class="delete-permission-btn px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold text-xs"
+                                            data-id="{{ $perm->id }}"
+                                            data-delete-url="{{ route('admin.permissions.destroy', $perm) }}">
+                                        Delete
+                                    </button>
+                                </div>
                             @else
                                 <span class="text-xs text-slate-400 font-medium">System Protected</span>
                             @endif
@@ -85,7 +87,7 @@
                     </tr>
                 @empty
                     <tr id="permissions-empty-row">
-                        <td colspan="5" class="px-6 py-8 text-center text-slate-500">No permissions found.</td>
+                        <td colspan="5" class="px-4 py-8 text-center text-slate-500">No permissions found.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -97,15 +99,14 @@
     @include('partials.pagination', ['paginator' => $permissions])
 </div>
 
-<!-- Add / Edit Permission Popup Modal -->
 <div id="permission-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
-        <div class="px-6 py-5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between shrink-0">
+        <div class="px-6 py-5 bg-gradient-to-r from-blue-600 to-orange-500 text-white flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-bold text-lg shadow-inner">P</div>
                 <div>
                     <h2 id="permission-modal-title" class="text-lg font-extrabold">Add New Permission</h2>
-                    <p class="text-xs text-indigo-100">Create Access Permission</p>
+                    <p class="text-xs text-blue-100">Create Access Permission</p>
                 </div>
             </div>
             <button type="button" id="close-permission-modal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl font-bold transition">&times;</button>
@@ -119,7 +120,7 @@
                     <label for="modal-permission-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Permission Name</label>
                     <input id="modal-permission-name" type="text" name="name" required
                            placeholder="e.g. manage coupons, view reports"
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
                     <p class="text-[11px] text-slate-400">Saved in lowercase key format (e.g. manage reports).</p>
                 </div>
             </div>
@@ -128,7 +129,7 @@
                 <button type="button" id="cancel-permission-modal" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">
                     Cancel
                 </button>
-                <button type="submit" id="permission-submit-btn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+                <button type="submit" id="permission-submit-btn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
                     Save Permission
                 </button>
             </div>
@@ -171,14 +172,11 @@
             nameInput.value = data.name || '';
             errorsEl.classList.add('hidden');
             errorsEl.innerHTML = '';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            nameInput.focus();
+            window.openAdminModal(modal, nameInput);
         }
 
         function closeModal() {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            window.closeAdminModal(modal);
         }
 
         function renderRow(p) {
@@ -201,21 +199,21 @@
                 : '<span class="text-xs text-slate-400 font-medium">System Protected</span>';
 
             return `
-                <tr id="permission-row-${p.id}" class="hover:bg-slate-50">
-                    <td class="px-6 py-3.5 text-slate-500 font-semibold">#${p.id}</td>
-                    <td class="px-6 py-3.5 font-bold text-slate-900">${escapeHtml(p.display_name)}</td>
-                    <td class="px-6 py-3.5">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                <tr id="permission-row-${p.id}" class="hover:bg-slate-50 align-middle">
+                    <td class="px-4 py-3.5 text-slate-500 font-semibold whitespace-nowrap">#${p.id}</td>
+                    <td class="px-4 py-3.5 font-bold text-slate-900">${escapeHtml(p.display_name)}</td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>
                             ${escapeHtml(p.name)}
                         </span>
                     </td>
-                    <td class="px-6 py-3.5">
+                    <td class="px-4 py-3.5 whitespace-nowrap">
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">
                             ${Number(p.roles_count ?? 0)} Roles
                         </span>
                     </td>
-                    <td class="px-6 py-3.5 text-right space-x-2 whitespace-nowrap">${actionsHtml}</td>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap"><div class="inline-flex items-center justify-end gap-2">${actionsHtml}</div></td>
                 </tr>
             `;
         }

@@ -1,54 +1,55 @@
 @extends('layouts.app')
 
-@section('title', 'Shopping Cart - EcommShop')
+@section('title', 'Shopping Cart - GAP Publications House')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div class="flex items-center justify-between mb-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 sm:mb-8">
         <div>
-            <h1 class="text-3xl font-extrabold text-slate-900">Your Shopping Cart</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Your Shopping Cart</h1>
             <p class="text-sm text-slate-500 mt-1">Review your selected products and place your order.</p>
         </div>
-        <a href="{{ route('home') }}" class="text-sm font-semibold text-indigo-600 hover:underline">
+        <a href="{{ route('home') }}" class="text-sm font-semibold text-blue-600 hover:text-orange-600 hover:underline">
             &larr; Continue Shopping
         </a>
     </div>
 
     @if(empty($cartItems))
         <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
-            <div class="w-16 h-16 mx-auto rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17"/>
                 </svg>
             </div>
             <h2 class="text-xl font-bold text-slate-900">Your cart is empty</h2>
             <p class="text-sm text-slate-500 mt-1">Browse our products and click Add to Cart to see items here.</p>
-            <a href="{{ route('home') }}" class="inline-block mt-6 px-6 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">
+            <a href="{{ route('home') }}" class="inline-block mt-6 px-6 py-3 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-600 transition">
                 Browse Products
             </a>
         </div>
     @else
         <div id="cart-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Cart Items List -->
             <div class="lg:col-span-2 space-y-4">
                 @foreach($cartItems as $item)
                     @php $product = $item['product']; @endphp
                     <div id="cart-item-row-{{ $product->id }}"
-                         class="cart-item-row bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm transition">
-                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}"
-                             class="w-24 h-24 rounded-xl object-cover bg-slate-100 shrink-0">
+                         class="cart-item-row bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 shadow-sm transition">
+                        <div class="flex items-center gap-4 flex-1 min-w-0 w-full">
+                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}"
+                                 class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover bg-slate-100 shrink-0">
 
-                        <div class="flex-1 min-w-0">
-                            @if($product->category)
-                                <span class="text-xs font-semibold text-indigo-600">{{ $product->category->name }}</span>
-                            @endif
-                            <h3 class="text-lg font-bold text-slate-900 truncate">
-                                <a href="{{ route('products.show', $product->slug) }}" class="hover:text-indigo-600">{{ $product->name }}</a>
-                            </h3>
-                            <p class="text-sm text-slate-500 mt-0.5">Unit Price: ₹{{ number_format($product->price, 2) }}</p>
+                            <div class="flex-1 min-w-0">
+                                @if($product->category)
+                                    <span class="text-xs font-semibold text-blue-600">{{ $product->category->name }}</span>
+                                @endif
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+                                    <a href="{{ route('products.show', $product->slug) }}" class="hover:text-blue-600">{{ $product->name }}</a>
+                                </h3>
+                                <p class="text-sm text-slate-500 mt-0.5">Unit Price: ₹{{ number_format($product->price, 2) }}</p>
+                            </div>
                         </div>
 
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-0 border-slate-100">
                             <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden">
                                 <button type="button"
                                         class="cart-qty-step px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm"
@@ -94,8 +95,7 @@
                 </div>
             </div>
 
-            <!-- Order Summary & Buy Section -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm h-fit space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm h-fit lg:sticky lg:top-24 space-y-6">
                 <h2 class="text-xl font-extrabold text-slate-900">Order Summary</h2>
 
                 <div class="space-y-2 text-sm border-b border-slate-100 pb-4">
@@ -111,48 +111,46 @@
 
                 <div class="flex justify-between items-center">
                     <span class="text-base font-bold text-slate-900">Total Amount</span>
-                    <span id="summary-total" class="text-2xl font-extrabold text-indigo-600">₹{{ number_format($total, 2) }}</span>
+                    <span id="summary-total" class="text-2xl font-extrabold text-blue-600">₹{{ number_format($total, 2) }}</span>
                 </div>
 
                 @auth
-                    <!-- Logged-in user can buy -->
                     <form action="{{ route('checkout.buy') }}" method="POST" class="space-y-4 pt-2 border-t border-slate-100">
                         @csrf
                         <div>
                             <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Phone Number</label>
                             <input id="phone" type="text" name="phone" value="{{ old('phone') }}" required placeholder="e.g. 9876543210"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
                         <div>
                             <label for="shipping_address" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Shipping Address</label>
                             <textarea id="shipping_address" name="shipping_address" rows="3" required placeholder="House/Flat No, Street, City, Pincode"
-                                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">{{ old('shipping_address') }}</textarea>
+                                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">{{ old('shipping_address') }}</textarea>
                         </div>
 
-                        <!-- Bank Card Details -->
                         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Bank Card Details</span>
-                                <span class="text-[11px] font-semibold text-indigo-600">Secure Payment</span>
+                                <span class="text-[11px] font-semibold text-orange-600">Secure Payment</span>
                             </div>
 
                             <div>
                                 <label for="bank_name" class="block text-xs font-semibold text-slate-600 mb-1">Bank Name</label>
                                 <input id="bank_name" type="text" name="bank_name" value="{{ old('bank_name') }}" required placeholder="e.g. HDFC Bank / SBI / ICICI"
-                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                             </div>
 
                             <div>
                                 <label for="card_holder" class="block text-xs font-semibold text-slate-600 mb-1">Cardholder Name</label>
                                 <input id="card_holder" type="text" name="card_holder" value="{{ old('card_holder', auth()->user()->name) }}" required placeholder="Name on card"
-                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                             </div>
 
                             <div>
                                 <label for="card_number" class="block text-xs font-semibold text-slate-600 mb-1">Card Number (16 digits)</label>
                                 <input id="card_number" type="text" name="card_number" inputmode="numeric" maxlength="19" required
                                        placeholder="1234 5678 9012 3456" autocomplete="cc-number"
-                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tracking-wider focus:ring-2 focus:ring-indigo-500 outline-none">
+                                       class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tracking-wider focus:ring-2 focus:ring-blue-500 outline-none">
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
@@ -160,35 +158,34 @@
                                     <label for="card_expiry" class="block text-xs font-semibold text-slate-600 mb-1">Expiry (MM/YY)</label>
                                     <input id="card_expiry" type="text" name="card_expiry" value="{{ old('card_expiry') }}" inputmode="numeric" maxlength="5" required
                                            placeholder="08/28" autocomplete="cc-exp"
-                                           class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                           class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                                 </div>
                                 <div>
                                     <label for="card_cvv" class="block text-xs font-semibold text-slate-600 mb-1">CVV</label>
                                     <input id="card_cvv" type="password" name="card_cvv" inputmode="numeric" maxlength="4" required
                                            placeholder="123" autocomplete="cc-csc"
-                                           class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                           class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                                 </div>
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm transition">
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-orange-500 hover:from-blue-700 hover:to-orange-600 text-white font-extrabold shadow-sm transition">
                             Pay &amp; Place Order
                         </button>
                     </form>
                 @else
-                    <!-- Guest must login first before buying -->
-                    <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-3">
-                        <p class="text-sm font-bold text-amber-900">Login Required Before Buying</p>
-                        <p class="text-xs text-amber-800">
+                    <div class="rounded-2xl bg-orange-50 border border-orange-200 p-4 space-y-3">
+                        <p class="text-sm font-bold text-orange-900">Login Required Before Buying</p>
+                        <p class="text-xs text-orange-800">
                             Please sign in (or create an account) first to place your order. Your cart items will stay saved!
                         </p>
                         <div class="flex flex-col gap-2 pt-1">
                             <a href="{{ route('login', ['redirect' => route('cart.index')]) }}"
-                               class="w-full text-center py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                               class="w-full text-center py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
                                 Login to Buy
                             </a>
                             <a href="{{ route('register') }}"
-                               class="w-full text-center py-2.5 rounded-xl bg-white border border-amber-300 text-amber-900 font-semibold text-sm hover:bg-amber-100 transition">
+                               class="w-full text-center py-2.5 rounded-xl bg-white border border-orange-300 text-orange-700 font-semibold text-sm hover:bg-orange-100 transition">
                                 New Customer? Register
                             </a>
                         </div>

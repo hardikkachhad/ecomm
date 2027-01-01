@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Category extends Model
@@ -15,11 +17,31 @@ class Category extends Model
         'name',
         'slug',
         'description',
+        'is_active',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    /**
+     * Ensure is_active column exists even before manual artisan migrate.
+     */
+    public static function ensureStatusColumnExists(): void
+    {
+        if (Schema::hasTable('categories') && ! Schema::hasColumn('categories', 'is_active')) {
+            Schema::table('categories', function (Blueprint $table) {
+                $table->boolean('is_active')->default(true)->after('description');
+            });
+        }
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\NewOrderAdminMail;
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -61,9 +62,12 @@ class OrderController extends Controller
 
         $user = Auth::user();
 
+        Category::ensureStatusColumnExists();
+
         $order = DB::transaction(function () use ($rawCart, $validated, $user, $cardLast4) {
             $products = Product::whereIn('id', array_keys($rawCart))
                 ->where('is_active', true)
+                ->whereHas('category', fn ($q) => $q->where('is_active', true))
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -21,6 +23,7 @@ class Product extends Model
         'image',
         'stock',
         'is_active',
+        'sort_order',
     ];
 
     protected function casts(): array
@@ -29,7 +32,33 @@ class Product extends Model
             'price' => 'decimal:2',
             'stock' => 'integer',
             'is_active' => 'boolean',
+            'sort_order' => 'integer',
         ];
+    }
+
+    /**
+     * Ensure sort_order column exists and existing rows have sequential 1..N order.
+     */
+    public static function ensureSortOrderColumnExists(): void
+    {
+        if (! Schema::hasTable('products')) {
+            return;
+        }
+
+        if (! Schema::hasColumn('products', 'sort_order')) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->unsignedInteger('sort_order')->default(0)->after('is_active');
+            });
+        }
+
+        if (static::where('sort_order', 0)->exists()) {
+            $maxOrder = (int) static::max('sort_order');
+            $zeroRows = static::where('sort_order', 0)->orderByDesc('id')->pluck('id');
+            foreach ($zeroRows as $id) {
+                $maxOrder++;
+                static::where('id', $id)->update(['sort_order' => $maxOrder]);
+            }
+        }
     }
 
     public function category(): BelongsTo
