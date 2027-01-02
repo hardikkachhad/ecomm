@@ -109,7 +109,7 @@
             <button type="button" id="close-category-modal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl font-bold transition">&times;</button>
         </div>
 
-        <form id="category-modal-form" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <form id="category-modal-form" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             <div id="category-modal-errors" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-800 space-y-1"></div>
 
             <div>
@@ -132,11 +132,11 @@
                 <span class="text-sm font-semibold text-slate-700">Active (Show category on storefront)</span>
             </label>
 
-            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button type="button" id="cancel-category-modal" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-100">
+                <button type="button" id="cancel-category-modal" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
                     Cancel
                 </button>
-                <button type="submit" id="category-submit-btn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
+                <button type="submit" id="category-submit-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
                     Save Category
                 </button>
             </div>

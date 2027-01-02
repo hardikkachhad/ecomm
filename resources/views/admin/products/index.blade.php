@@ -196,6 +196,12 @@
                     #products-list-view:not(.hidden) {
                         animation: productPanelIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
                     }
+                    #product-form-section .ck.ck-editor {
+                        max-width: 100%;
+                    }
+                    #product-form-section .ck.ck-toolbar .ck-toolbar__items {
+                        flex-wrap: wrap !important;
+                    }
                     #product-form-section .ck-editor__editable_inline {
                         min-height: 220px;
                     }
@@ -209,9 +215,9 @@
                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
             </div>
 
-            <div class="flex items-center gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                 <img id="modal-product-preview" src="" alt="Preview" class="hidden w-16 h-16 rounded-xl object-cover bg-white border border-slate-200 shrink-0">
-                <div class="flex-1">
+                <div class="flex-1 min-w-0">
                     <label for="modal-product-image" id="modal-product-image-label" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Product Image</label>
                     <input id="modal-product-image" type="file" name="image" accept="image/*"
                            class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm">
@@ -224,11 +230,11 @@
                 <span class="text-sm font-semibold text-slate-700">Show product on storefront</span>
             </label>
 
-            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button type="button" id="cancel-product-form" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-100">
+                <button type="button" id="cancel-product-form" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
                     Cancel
                 </button>
-                <button type="submit" id="product-submit-btn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
+                <button type="submit" id="product-submit-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
                     Save Product
                 </button>
             </div>
@@ -571,7 +577,7 @@
             }
         });
 
-        // Drag and Drop Row Reordering (auto-updates sort_order 1 to 4 for frontend slider)
+
         let draggedRow = null;
         let initialOrderSnapshot = '';
 

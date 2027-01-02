@@ -7,9 +7,7 @@ use Illuminate\Database\Seeder;
 
 class SidebarItemSeeder extends Seeder
 {
-    /**
-     * Dynamically seed the default admin sidebar menu items.
-     */
+    
     public function run(): void
     {
         SidebarItem::ensureDefaultsExist();

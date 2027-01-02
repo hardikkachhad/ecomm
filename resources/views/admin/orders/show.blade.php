@@ -26,11 +26,11 @@
         </form>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
-        <div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 text-sm">
+        <div class="min-w-0">
             <h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Customer Details</h3>
-            <p class="font-bold text-slate-900 text-base">{{ $order->customer_name }}</p>
-            <p class="text-slate-600">{{ $order->customer_email }}</p>
+            <p class="font-bold text-slate-900 text-base break-words">{{ $order->customer_name }}</p>
+            <p class="text-slate-600 break-words">{{ $order->customer_email }}</p>
             <p class="text-slate-600 mt-1">Phone: {{ $order->phone }}</p>
         </div>
         <div>
@@ -64,15 +64,15 @@
 
         <div class="divide-y divide-slate-100">
             @foreach($order->items as $item)
-                <div class="px-6 py-4 flex items-center justify-between gap-4">
-                    <div class="flex items-center gap-4">
-                        <img src="{{ $item->image_url }}" alt="{{ $item->product_name }}" class="w-16 h-16 rounded-xl object-cover bg-slate-100">
-                        <div>
-                            <p class="font-bold text-slate-900">{{ $item->product_name }}</p>
-                            <p class="text-sm text-slate-500">₹{{ number_format($item->price, 2) }} &times; {{ $item->quantity }}</p>
+                <div class="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 sm:gap-4">
+                    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <img src="{{ $item->image_url }}" alt="{{ $item->product_name }}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover bg-slate-100 shrink-0">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900 break-words">{{ $item->product_name }}</p>
+                            <p class="text-xs sm:text-sm text-slate-500">₹{{ number_format($item->price, 2) }} &times; {{ $item->quantity }}</p>
                         </div>
                     </div>
-                    <span class="font-extrabold text-slate-900 text-base">₹{{ number_format($item->subtotal, 2) }}</span>
+                    <span class="font-extrabold text-slate-900 text-sm sm:text-base whitespace-nowrap shrink-0">₹{{ number_format($item->subtotal, 2) }}</span>
                 </div>
             @endforeach
         </div>

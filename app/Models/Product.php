@@ -36,9 +36,7 @@ class Product extends Model
         ];
     }
 
-    /**
-     * Ensure sort_order column exists and existing rows have sequential 1..N order.
-     */
+    
     public static function ensureSortOrderColumnExists(): void
     {
         if (! Schema::hasTable('products')) {
@@ -71,9 +69,7 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    /**
-     * Resolve the public URL for the product image, supporting local uploads, external URLs, and a clean fallback.
-     */
+    
     public function getImageUrlAttribute(): string
     {
         if (! $this->image) {
@@ -87,9 +83,7 @@ class Product extends Model
         return asset($this->image);
     }
 
-    /**
-     * Generate a unique slug for the given product name.
-     */
+    
     public static function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
         $base = Str::slug($name) ?: 'product';

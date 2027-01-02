@@ -13,9 +13,7 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RoleAndUserSeeder extends Seeder
 {
-    /**
-     * Create admin-side roles, permissions, and default accounts using Spatie.
-     */
+    
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();

@@ -189,11 +189,11 @@
                 <span class="text-sm font-semibold text-slate-700">Show item in sidebar</span>
             </label>
 
-            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button type="button" id="cancel-sidebar-modal" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-100">
+                <button type="button" id="cancel-sidebar-modal" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
                     Cancel
                 </button>
-                <button type="submit" id="sidebar-submit-btn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
+                <button type="submit" id="sidebar-submit-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">
                     Save Menu Item
                 </button>
             </div>
@@ -426,7 +426,7 @@
             }
         });
 
-        // Drag and Drop Row Reordering (auto-updates sort_order & live sidebar)
+
         let draggedRow = null;
         let initialOrderSnapshot = '';
 
@@ -479,7 +479,7 @@
                 return;
             }
 
-            // Update sort_order badges and edit button dataset immediately
+
             Array.from(tbody.querySelectorAll('tr.sidebar-draggable-row')).forEach((row, index) => {
                 const newOrder = index + 1;
                 const orderCell = row.querySelector('.sidebar-order-cell');

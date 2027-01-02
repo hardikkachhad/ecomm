@@ -7,6 +7,19 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Seeded Accounts
+
+Run `php artisan db:seed` to create the following development/demo accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@gmail.com` | `password` |
+| Manager | `manager@gmail.com` | `password` |
+| Staff | `staff@gmail.com` | `password` |
+| Customer | `user@example.com` | `password` |
+
+These are development/demo credentials. Change or remove them before deploying to production.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
@@ -73,11 +86,6 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 godiwa2650@acebote.com -->
 
-
-
-<!-- 1. Admin Login
-Email: kacchadhardik08@gmail.com (ya agar aapne update ke baad db:seed nahi chalaya to purana admin@example.com)
-Password: password -->
 
 
 <!-- https://mailtrap.io/ -->

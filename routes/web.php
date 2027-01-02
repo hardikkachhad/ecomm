@@ -14,11 +14,15 @@ use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/category/{category:slug}', [HomeController::class, 'category'])->name('categories.show');
+Route::get('/category/{category:slug}/{product:slug}', [HomeController::class, 'showInCategory'])
+    ->name('categories.products.show');
 Route::get('/products/{product:slug}', [HomeController::class, 'show'])->name('products.show');
 
 Route::prefix('cart')->name('cart.')->group(function () {
     Route::get('/', [CartController::class, 'index'])->name('index');
     Route::post('/add/{product}', [CartController::class, 'add'])->name('add');
+    Route::patch('/sync/{product}', [CartController::class, 'syncQuantity'])->name('sync-quantity');
     Route::patch('/update/{product}', [CartController::class, 'update'])->name('update');
     Route::delete('/remove/{product}', [CartController::class, 'remove'])->name('remove');
     Route::delete('/clear', [CartController::class, 'clear'])->name('clear');

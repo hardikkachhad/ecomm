@@ -30,7 +30,7 @@ class OrderController extends Controller
                 ->with('error', 'Your cart is empty. Please add a product first.');
         }
 
-        // Normalize card number before validation so spaced input like "4242 4242 4242 4242" validates cleanly
+        
         $request->merge([
             'card_number' => preg_replace('/\D+/', '', (string) $request->input('card_number', '')),
         ]);
@@ -143,7 +143,7 @@ class OrderController extends Controller
                 ->with('error', 'No valid products found in your cart.');
         }
 
-        // Send email notification to the configured admin email and admin users
+        
         $adminEmails = collect([config('mail.admin_email')])
             ->merge(User::role('admin')->pluck('email'))
             ->filter(fn ($email) => filled($email) && $email !== 'admin@example.com')
@@ -173,7 +173,7 @@ class OrderController extends Controller
             }
         }
 
-        // Save a viewable copy in storage/app/mail_inbox for the Admin Email Inbox
+        
         try {
             $inboxDir = storage_path('app/mail_inbox');
             if (! File::isDirectory($inboxDir)) {

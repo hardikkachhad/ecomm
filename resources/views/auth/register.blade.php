@@ -26,19 +26,21 @@
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
             </div>
 
-            <div>
-                <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
-                <input id="password" type="password" name="password" required
-                       placeholder="Enter password (min 6 characters)"
-                       class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
-            </div>
+            @include('partials.password-input', [
+                'id' => 'password',
+                'name' => 'password',
+                'label' => 'Password',
+                'placeholder' => 'Enter password (min 6 characters)',
+                'autocomplete' => 'new-password',
+            ])
 
-            <div>
-                <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Confirm Password</label>
-                <input id="password_confirmation" type="password" name="password_confirmation" required
-                       placeholder="Re-enter your password"
-                       class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
-            </div>
+            @include('partials.password-input', [
+                'id' => 'password_confirmation',
+                'name' => 'password_confirmation',
+                'label' => 'Confirm Password',
+                'placeholder' => 'Re-enter your password',
+                'autocomplete' => 'new-password',
+            ])
 
             <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-orange-500 hover:from-blue-700 hover:to-orange-600 text-white font-bold shadow-sm transition">
                 Create Account

@@ -68,7 +68,7 @@ class OrderController extends Controller
             'tracking_id' => $trackingId,
         ]);
 
-        // When Admin marks the order as completed/success, send Tracking ID email to the customer
+        
         if ($newStatus === 'completed' && filled($order->customer_email)) {
             $mailable = new OrderSuccessUserMail($order);
             $emailStatus = 'sent';
@@ -84,7 +84,7 @@ class OrderController extends Controller
                 ]);
             }
 
-            // Save copy to local Admin Email Inbox for visibility
+            
             try {
                 $inboxDir = storage_path('app/mail_inbox');
                 if (! File::isDirectory($inboxDir)) {

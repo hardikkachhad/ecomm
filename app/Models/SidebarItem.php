@@ -67,9 +67,7 @@ class SidebarItem extends Model
         return false;
     }
 
-    /**
-     * Default sidebar entries (excluding Email Inbox).
-     */
+    
     public static function defaultDefinitions(): array
     {
         return [

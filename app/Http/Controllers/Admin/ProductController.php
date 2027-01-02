@@ -256,7 +256,7 @@ class ProductController extends Controller
             return;
         }
 
-        // Preserve bundled demo SVGs if re-seeding
+        
         $demoImages = [
             'uploads/products/headphones.svg',
             'uploads/products/watch.svg',

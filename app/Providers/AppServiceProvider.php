@@ -6,26 +6,21 @@ use App\Models\Category;
 use App\Models\SidebarItem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
+    
     public function register(): void
     {
-        //
+        
     }
 
-    /**
-     * Bootstrap any application services.
-     */
+    
     public function boot(): void
     {
-        // Super-admin role automatically passes all permission gates
+        
         Gate::before(function ($user, $ability) {
             return method_exists($user, 'hasRole') && $user->hasRole('admin') ? true : null;
         });
@@ -56,14 +51,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('layouts.app', function ($view): void {
-            if (! Schema::hasTable('categories')) {
-                $view->with('headerCategories', collect());
-
-                return;
-            }
-
-            Category::ensureStatusColumnExists();
-            $headerCategories = Category::where('is_active', true)
+            $viewData = $view->getData();
+            $headerCategories = $viewData['categories'] ?? Category::where('is_active', true)
                 ->orderBy('name')
                 ->get(['id', 'name', 'slug']);
 

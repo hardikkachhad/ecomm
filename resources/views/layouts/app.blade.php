@@ -17,11 +17,14 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased overflow-x-hidden">
     @php
         $cartSession = session('cart', []);
         $cartCount = collect($cartSession)->sum('quantity');
-        $currentHeaderCategorySlug = trim((string) request('category', ''));
+        $categoryRouteValue = request()->route('category');
+        $currentHeaderCategorySlug = is_object($categoryRouteValue)
+            ? $categoryRouteValue->slug
+            : trim((string) request('category', ''));
         $currentHeaderCategoryLabel = ($headerCategories ?? collect())->firstWhere('slug', $currentHeaderCategorySlug)?->name ?? 'All Categories';
     @endphp
 
@@ -35,7 +38,7 @@
                         </span>
                     </a>
 
-                    <div id="desktop-search-wrapper" class="relative hidden lg:flex flex-1 max-w-md mx-4">
+                    <div id="desktop-search-wrapper" class="relative hidden lg:flex flex-1 min-w-0 lg:max-w-xs xl:max-w-md lg:mx-2 xl:mx-4">
                         <form action="{{ route('home') }}#products" method="GET" class="w-full header-search-form">
                             <div class="relative w-full">
                                 <input type="text" name="search" value="{{ request('search') }}"
@@ -64,7 +67,7 @@
                                 <svg class="w-4 h-4 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
                                 </svg>
-                                <span class="category-trigger-label max-w-[140px] truncate">{{ $currentHeaderCategoryLabel }}</span>
+                                <span class="category-trigger-label lg:max-w-[100px] xl:max-w-[140px] truncate">{{ $currentHeaderCategoryLabel }}</span>
                                 <svg class="category-chevron w-4 h-4 text-orange-500 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                                 </svg>
@@ -112,6 +115,17 @@
                                 </a>
                             @endauth
                         </div>
+
+                        <a id="header-cart-link" href="{{ route('cart.index') }}"
+                           aria-label="View cart, {{ $cartCount }} items"
+                           class="relative p-2 rounded-xl text-blue-900 hover:bg-orange-50 hover:text-orange-600 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m-9 5a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z"/>
+                            </svg>
+                            <span id="header-cart-badge"
+                                  class="{{ $cartCount > 0 ? 'inline-flex' : 'hidden' }} absolute -top-1 -right-1 min-w-5 h-5 px-1 items-center justify-center rounded-full bg-orange-500 text-white text-[10px] font-extrabold"
+                                  aria-live="polite">{{ $cartCount }}</span>
+                        </a>
 
                         <button type="button" id="mobile-nav-toggle" aria-label="Toggle Menu"
                                 class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
@@ -222,16 +236,14 @@
     </main>
 
     <footer class="bg-blue-950 text-blue-100 mt-16 border-t-4 border-orange-500">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-center sm:text-left">
-            <p class="font-medium">&copy; {{ date('Y') }} <span class="text-white font-bold">GAP</span> <span class="text-orange-400 font-bold">Publications House</span>. All rights reserved.</p>
-            <div class="flex flex-wrap items-center justify-center gap-6">
-                <a href="{{ route('home') }}" class="hover:text-orange-400 transition">Shop</a>
-                <a href="{{ route('cart.index') }}" class="hover:text-orange-400 transition">Cart</a>
-                @auth
-                    <a href="{{ route('orders.index') }}" class="hover:text-orange-400 transition">My Orders</a>
-                @else
-                    <a href="{{ route('login') }}" class="hover:text-orange-400 transition">Login</a>
-                @endauth
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 text-sm text-center">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="font-medium">&copy; 2027 Shreeji Chemical Industries. All Rights Reserved.</p>
+                <p class="text-xs text-blue-200">
+                    Proudly created by
+                    <a href="https://wiketech.in/" target="_blank" rel="noopener noreferrer"
+                       class="font-semibold text-orange-400 transition hover:text-orange-300">Wiketech</a>
+                </p>
             </div>
         </div>
     </footer>
@@ -250,7 +262,15 @@
             const desktopResults = document.getElementById('header-search-results');
             const mobileResults = document.getElementById('mobile-search-results');
             const homeUrl = @json(route('home'));
+            const categoryUrlTemplate = @json(route('categories.show', ['category' => '__category_slug__']));
             let searchTimer = null;
+
+            function categoryUrl(slug) {
+                return new URL(
+                    categoryUrlTemplate.replace('__category_slug__', encodeURIComponent(slug)),
+                    window.location.origin
+                );
+            }
 
             function escHtml(str) {
                 return String(str ?? '')
@@ -319,7 +339,8 @@
 
                 const html = items && items.length
                     ? items.map(item => `
-                        <a href="${escHtml(item.url)}" class="flex items-center gap-3 px-4 py-3 hover:bg-blue-50/70 transition">
+                        <button type="button" data-search-value="${escHtml(item.name)}"
+                                class="header-search-result w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-blue-50/70 transition">
                             <img src="${escHtml(item.image_url)}" alt="${escHtml(item.name)}" class="w-12 h-12 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-200">
                             <div class="min-w-0 flex-1 space-y-1">
                                 <p class="text-sm font-bold text-slate-900 truncate">${escHtml(item.name)}</p>
@@ -328,7 +349,7 @@
                                 </span>
                             </div>
                             <span class="text-sm font-extrabold text-orange-600 whitespace-nowrap">${escHtml(item.formatted_price)}</span>
-                        </a>
+                        </button>
                     `).join('')
                     : `<div class="px-4 py-5 text-center text-sm text-slate-500">No products found for "<strong>${escHtml(query)}</strong>".</div>`;
 
@@ -363,11 +384,11 @@
 
             async function fetchHomeFilter({ slug, search, pushUrl = true, scrollToProducts = false }) {
                 const sectionContainer = document.getElementById('products-section-container');
+                const categorySections = document.getElementById('category-sections');
                 const headingEl = document.getElementById('products-section-heading');
                 const gridContainer = document.getElementById('products-grid-container');
 
-                const url = new URL(homeUrl, window.location.origin);
-                if (slug) url.searchParams.set('category', slug);
+                const url = slug ? categoryUrl(slug) : new URL(homeUrl, window.location.origin);
                 if (search) url.searchParams.set('search', search);
 
                 if (gridContainer) gridContainer.classList.add('opacity-50');
@@ -383,6 +404,8 @@
                     const data = await res.json();
 
                     if (sectionContainer && headingEl && gridContainer) {
+                        categorySections?.classList.add('hidden');
+                        sectionContainer.classList.remove('hidden');
                         headingEl.textContent = data.heading;
                         gridContainer.innerHTML = data.html;
                         syncCategoryControls(data.category_slug || '');
@@ -401,6 +424,26 @@
                     window.location.href = url.toString();
                 } finally {
                     if (gridContainer) gridContainer.classList.remove('opacity-50');
+                }
+            }
+
+            function showCategorySections(pushUrl = true) {
+                const categorySections = document.getElementById('category-sections');
+                const sectionContainer = document.getElementById('products-section-container');
+                if (!categorySections || !sectionContainer) {
+                    window.location.href = homeUrl;
+                    return;
+                }
+
+                categorySections.classList.remove('hidden');
+                sectionContainer.classList.add('hidden');
+                syncCategoryControls('');
+                syncSearchInputs('', null);
+                hideSearchDropdowns();
+                document.title = 'Home - GAP Publications House';
+
+                if (pushUrl) {
+                    window.history.pushState({ category: '', search: '' }, '', homeUrl);
                 }
             }
 
@@ -432,9 +475,16 @@
 
                     const sectionContainer = document.getElementById('products-section-container');
                     if (!sectionContainer) {
-                        const targetUrl = new URL(homeUrl, window.location.origin);
-                        if (slug) targetUrl.searchParams.set('category', slug);
+                        const targetUrl = slug
+                            ? categoryUrl(slug)
+                            : new URL(homeUrl, window.location.origin);
                         window.location.href = targetUrl.toString();
+                        return;
+                    }
+
+                    if (!slug) {
+                        showCategorySections();
+                        document.getElementById('mobile-nav-menu')?.classList.add('hidden');
                         return;
                     }
 
@@ -472,9 +522,44 @@
                     hideSearchDropdowns();
                     const val = (formEl.querySelector('.header-search-input')?.value || '').trim();
                     syncCategoryControls('');
+                    if (!val) {
+                        showCategorySections();
+                        return;
+                    }
                     await fetchHomeFilter({ slug: '', search: val, pushUrl: true, scrollToProducts: true });
                     document.getElementById('mobile-nav-menu')?.classList.add('hidden');
                 });
+            });
+
+            document.addEventListener('click', async event => {
+                const viewAllLink = event.target.closest('[data-view-all-category]');
+                if (viewAllLink) {
+                    const slug = viewAllLink.dataset.categorySlug || '';
+                    if (!slug) return;
+
+                    event.preventDefault();
+                    syncSearchInputs('', null);
+                    hideSearchDropdowns();
+                    await fetchHomeFilter({ slug, search: '', pushUrl: true, scrollToProducts: true });
+                    return;
+                }
+
+                const result = event.target.closest('.header-search-result');
+                if (!result) return;
+
+                const query = result.dataset.searchValue || '';
+                syncSearchInputs(query, null);
+                hideSearchDropdowns();
+
+                if (document.getElementById('products-section-container')) {
+                    syncCategoryControls('');
+                    await fetchHomeFilter({ slug: '', search: query, pushUrl: true, scrollToProducts: true });
+                    return;
+                }
+
+                const url = new URL(homeUrl, window.location.origin);
+                url.searchParams.set('search', query);
+                window.location.href = url.toString();
             });
 
             document.addEventListener('click', (e) => {
@@ -498,8 +583,14 @@
                 if (!sectionContainer) return;
                 const params = new URLSearchParams(window.location.search);
                 const s = params.get('search') || '';
+                const categoryPath = window.location.pathname.match(/\/category\/([^/]+)\/?$/);
+                const slug = categoryPath ? decodeURIComponent(categoryPath[1]) : (params.get('category') || '');
+                if (!slug && !s) {
+                    showCategorySections(false);
+                    return;
+                }
                 syncSearchInputs(s, null);
-                fetchHomeFilter({ slug: params.get('category') || '', search: s, pushUrl: false });
+                fetchHomeFilter({ slug, search: s, pushUrl: false });
             });
         })();
 
@@ -510,6 +601,7 @@
             badge.textContent = String(total);
             badge.classList.toggle('hidden', total <= 0);
             badge.classList.toggle('inline-flex', total > 0);
+            document.getElementById('header-cart-link')?.setAttribute('aria-label', `View cart, ${total} items`);
         };
 
         window.showStoreAlert = function (icon, title, text) {

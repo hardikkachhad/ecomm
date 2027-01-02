@@ -48,15 +48,15 @@
 
                     <div class="divide-y divide-slate-100">
                         @foreach($order->items as $item)
-                            <div class="py-2.5 flex items-center justify-between gap-4 text-sm">
-                                <div class="flex items-center gap-3">
-                                    <img src="{{ $item->image_url }}" alt="{{ $item->product_name }}" class="w-11 h-11 rounded-lg object-cover bg-slate-100">
-                                    <div>
-                                        <p class="font-semibold text-slate-900">{{ $item->product_name }}</p>
+                            <div class="py-2.5 flex items-center justify-between gap-3 text-sm">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="{{ $item->image_url }}" alt="{{ $item->product_name }}" class="w-11 h-11 rounded-lg object-cover bg-slate-100 shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-slate-900 truncate">{{ $item->product_name }}</p>
                                         <p class="text-xs text-slate-500">Qty: {{ $item->quantity }} &times; ₹{{ number_format($item->price, 2) }}</p>
                                     </div>
                                 </div>
-                                <span class="font-bold text-slate-900">₹{{ number_format($item->subtotal, 2) }}</span>
+                                <span class="font-bold text-slate-900 whitespace-nowrap shrink-0">₹{{ number_format($item->subtotal, 2) }}</span>
                             </div>
                         @endforeach
                     </div>

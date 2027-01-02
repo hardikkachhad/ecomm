@@ -19,12 +19,13 @@
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
             </div>
 
-            <div>
-                <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
-                <input id="password" type="password" name="password" required
-                       placeholder="Enter your password"
-                       class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
-            </div>
+            @include('partials.password-input', [
+                'id' => 'password',
+                'name' => 'password',
+                'label' => 'Password',
+                'placeholder' => 'Enter your password',
+                'autocomplete' => 'current-password',
+            ])
 
             <div class="flex items-center justify-between text-sm">
                 <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
@@ -47,13 +48,6 @@
             <a href="{{ route('home') }}" class="hover:text-blue-600 font-medium">&larr; Back to Shop</a>
         </p>
 
-        <div class="mt-6 pt-5 border-t border-slate-100 text-xs text-slate-500 space-y-1.5 bg-slate-50 rounded-2xl p-3.5">
-            <p class="font-bold text-slate-700">Seeded Accounts:</p>
-            <p>Admin: <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded">admin@gmail.com</code> / <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded">password</code></p>
-            <p>Manager: <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded">manager@gmail.com</code> / <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded">password</code></p>
-            <p>Staff: <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded">staff@gmail.com</code> / <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded">password</code></p>
-            <p>Customer: <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded">user@example.com</code> / <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded">password</code></p>
-        </div>
     </div>
 </div>
 @endsection

@@ -18,9 +18,7 @@ class PermissionCatalog
         'manage users',
     ];
 
-    /**
-     * Default 5 permissions pre-selected when creating a new role or staff user.
-     */
+    
     public const DEFAULT_SELECTED = [
         'view dashboard',
         'manage categories',
@@ -29,9 +27,7 @@ class PermissionCatalog
         'manage sidebar',
     ];
 
-    /**
-     * Ensure all default permissions exist in the database.
-     */
+    
     public static function ensureExists(): void
     {
         $existingCount = Permission::whereIn('name', self::ALL)->count();
@@ -49,9 +45,7 @@ class PermissionCatalog
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
-    /**
-     * Keep permissions strictly user-wise for all non-admin roles.
-     */
+    
     public static function ensureUserWisePermissions(): void
     {
         $rolesWithPerms = Role::with(['permissions', 'users'])

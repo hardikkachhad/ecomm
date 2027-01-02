@@ -38,15 +38,15 @@
         <div class="space-y-3">
             <h2 class="text-base font-bold text-slate-900">Purchased Products</h2>
             @foreach($order->items as $item)
-                <div class="flex items-center justify-between gap-4 py-3 border-b border-slate-100 last:border-0">
-                    <div class="flex items-center gap-3">
-                        <img src="{{ $item->image_url }}" alt="{{ $item->product_name }}" class="w-12 h-12 rounded-lg object-cover bg-slate-100">
-                        <div>
-                            <p class="font-semibold text-slate-900">{{ $item->product_name }}</p>
+                <div class="flex items-center justify-between gap-3 py-3 border-b border-slate-100 last:border-0">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="{{ $item->image_url }}" alt="{{ $item->product_name }}" class="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-900 truncate">{{ $item->product_name }}</p>
                             <p class="text-xs text-slate-500">Qty: {{ $item->quantity }} &times; ₹{{ number_format($item->price, 2) }}</p>
                         </div>
                     </div>
-                    <span class="font-bold text-slate-900">₹{{ number_format($item->subtotal, 2) }}</span>
+                    <span class="font-bold text-slate-900 whitespace-nowrap shrink-0">₹{{ number_format($item->subtotal, 2) }}</span>
                 </div>
             @endforeach
         </div>
@@ -56,11 +56,11 @@
             <span class="text-2xl font-extrabold text-blue-600">₹{{ number_format($order->total_amount, 2) }}</span>
         </div>
 
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-            <a href="{{ route('home') }}" class="px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm transition">
+        <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            <a href="{{ route('home') }}" class="w-full sm:w-auto text-center px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm transition">
                 Continue Shopping
             </a>
-            <a href="{{ route('orders.index') }}" class="px-6 py-3 rounded-xl border border-blue-200 hover:bg-blue-50 text-blue-700 font-semibold text-sm transition">
+            <a href="{{ route('orders.index') }}" class="w-full sm:w-auto text-center px-6 py-3 rounded-xl border border-blue-200 hover:bg-blue-50 text-blue-700 font-semibold text-sm transition">
                 View My Orders
             </a>
         </div>

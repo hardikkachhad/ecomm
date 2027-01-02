@@ -28,7 +28,7 @@
             </a>
         </div>
     @else
-        <div id="cart-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div id="cart-grid" data-home-url="{{ route('home') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div class="lg:col-span-2 space-y-4">
                 @foreach($cartItems as $item)
                     @php $product = $item['product']; @endphp
@@ -43,16 +43,16 @@
                                     <span class="text-xs font-semibold text-blue-600">{{ $product->category->name }}</span>
                                 @endif
                                 <h3 class="text-base sm:text-lg font-bold text-slate-900 truncate">
-                                    <a href="{{ route('products.show', $product->slug) }}" class="hover:text-blue-600">{{ $product->name }}</a>
+                                    <a href="{{ route('categories.products.show', ['category' => $product->category->slug, 'product' => $product->slug]) }}" class="hover:text-blue-600">{{ $product->name }}</a>
                                 </h3>
                                 <p class="text-sm text-slate-500 mt-0.5">Unit Price: ₹{{ number_format($product->price, 2) }}</p>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-0 border-slate-100">
-                            <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden">
+                        <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-0 border-slate-100">
+                            <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden shrink-0">
                                 <button type="button"
-                                        class="cart-qty-step px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm"
+                                        class="cart-qty-step px-2 sm:px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm"
                                         data-step="-1"
                                         data-product-id="{{ $product->id }}"
                                         data-update-url="{{ route('cart.update', $product) }}">&minus;</button>
@@ -60,17 +60,17 @@
                                        placeholder="Qty"
                                        data-product-id="{{ $product->id }}"
                                        data-update-url="{{ route('cart.update', $product) }}"
-                                       class="cart-qty-input w-12 py-1.5 text-center text-sm font-bold text-slate-900 focus:outline-none">
+                                       class="cart-qty-input w-10 sm:w-12 py-1.5 text-center text-sm font-bold text-slate-900 focus:outline-none">
                                 <button type="button"
-                                        class="cart-qty-step px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm"
+                                        class="cart-qty-step px-2 sm:px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 font-bold text-sm"
                                         data-step="1"
                                         data-product-id="{{ $product->id }}"
                                         data-update-url="{{ route('cart.update', $product) }}">&plus;</button>
                             </div>
 
-                            <div class="text-right min-w-[96px]">
+                            <div class="text-right min-w-0 sm:min-w-[96px]">
                                 <span class="text-xs text-slate-400 block">Subtotal</span>
-                                <span id="cart-subtotal-{{ $product->id }}" class="font-extrabold text-slate-900">₹{{ number_format($item['subtotal'], 2) }}</span>
+                                <span id="cart-subtotal-{{ $product->id }}" class="font-extrabold text-slate-900 text-sm sm:text-base whitespace-nowrap">₹{{ number_format($item['subtotal'], 2) }}</span>
                             </div>
 
                             <button type="button"
@@ -234,6 +234,26 @@
             }
         }
 
+        function showEmptyCartState() {
+            const cartGrid = document.getElementById('cart-grid');
+            if (!cartGrid) return;
+
+            cartGrid.className = 'bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm';
+            cartGrid.innerHTML = `
+                <div class="w-16 h-16 mx-auto rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900">Your cart is empty</h2>
+                <p class="text-sm text-slate-500 mt-1">Browse our products and click Add to Cart to see items here.</p>
+                <a class="inline-block mt-6 px-6 py-3 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-600 transition">
+                    Browse Products
+                </a>
+            `;
+            cartGrid.querySelector('a').href = cartGrid.dataset.homeUrl;
+        }
+
         async function updateCartQty(productId, url, qty) {
             const res = await fetch(url, {
                 method: 'PATCH',
@@ -273,11 +293,29 @@
         });
 
         document.querySelectorAll('.cart-qty-input').forEach(input => {
-            input.addEventListener('change', () => {
+            const updateTypedQuantity = () => {
                 const max = Number(input.getAttribute('max') || 99);
-                const val = Math.min(max, Math.max(1, Number(input.value || 1)));
+                const typedValue = Number(input.value);
+
+                if (!Number.isInteger(typedValue) || typedValue < 1) {
+                    return;
+                }
+
+                const val = Math.min(max, typedValue);
                 input.value = String(val);
                 updateCartQty(input.dataset.productId, input.dataset.updateUrl, val);
+            };
+
+            input.addEventListener('keydown', event => {
+                if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                    window.requestAnimationFrame(updateTypedQuantity);
+                }
+            });
+
+            input.addEventListener('input', event => {
+                if (event.inputType !== 'insertText' && event.inputType !== 'insertFromPaste') {
+                    updateTypedQuantity();
+                }
             });
         });
 
@@ -307,12 +345,9 @@
                 });
                 const data = await res.json();
                 if (res.ok) {
-                    if (data.is_empty) {
-                        window.location.reload();
-                        return;
-                    }
                     document.getElementById(`cart-item-row-${btn.dataset.productId}`)?.remove();
                     syncOrderSummary(data);
+                    if (data.is_empty) showEmptyCartState();
                     window.showStoreAlert?.('success', 'Removed!', data.message);
                 }
             });
@@ -343,7 +378,9 @@
                 },
             });
             if (res.ok) {
-                window.location.reload();
+                const data = await res.json();
+                syncOrderSummary(data);
+                showEmptyCartState();
             }
         });
     })();

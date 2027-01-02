@@ -8,9 +8,7 @@ use Illuminate\Database\Seeder;
 
 class DemoCatalogSeeder extends Seeder
 {
-    /**
-     * Seed initial categories and sample products so the storefront renders immediately.
-     */
+    
     public function run(): void
     {
         $categories = [

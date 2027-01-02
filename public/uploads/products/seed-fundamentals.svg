@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="45" y1="25" x2="550" y2="430" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EAE5FF"/>
+      <stop offset="1" stop-color="#B9ADEE"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="215" y1="40" x2="407" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6558B5"/>
+      <stop offset="1" stop-color="#342C70"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="105" cy="100" r="73" fill="#fff" fill-opacity=".38"/>
+  <path d="M479 331h72m-56 22h40" stroke="#6558B5" stroke-width="8" stroke-linecap="round" stroke-opacity=".5"/>
+  <ellipse cx="317" cy="385" rx="130" ry="20" fill="#3C3473" fill-opacity=".2"/>
+  <rect x="216" y="36" width="190" height="338" rx="14" fill="url(#cover)"/>
+  <text x="253" y="87" fill="#F4D889" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2">GAP PUBLICATIONS</text>
+  <text x="253" y="132" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">FUNDAMENTALS</text>
+  <text x="253" y="159" fill="#DCD6FF" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1">START WITH THE BASICS</text>
+  <circle cx="311" cy="258" r="56" fill="#FFF4C9"/>
+  <path d="M289 268c-4-8-10-14-10-28a32 32 0 0164 0c0 14-6 20-10 28-3 6-4 10-4 16h-36c0-6-1-10-4-16z" fill="#F2B94B"/>
+  <path d="M296 292h28m-24 10h20m-14 10h8" stroke="#6558B5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M311 194v-17m-46 35-12-12m104 12 12-12" stroke="#F4D889" stroke-width="5" stroke-linecap="round"/>
+  <path d="M253 337h117" stroke="#F4D889" stroke-opacity=".7" stroke-width="2"/>
+</svg>

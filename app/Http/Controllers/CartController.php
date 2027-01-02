@@ -22,16 +22,26 @@ class CartController extends Controller
         ]);
     }
 
-    public function add(Request $request, Product $product): RedirectResponse
+    public function add(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         Category::ensureStatusColumnExists();
         $product->load('category');
         abort_unless($product->is_active && ($product->category?->is_active ?? false), 404);
+        abort_if($product->stock <= 0, 422, 'This product is currently out of stock.');
 
-        $quantity = max(1, (int) $request->input('quantity', 1));
+        $validated = $request->validate([
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:999'],
+        ]);
+
+        $quantity = max(1, (int) ($validated['quantity'] ?? 1));
         $cart = CartStorage::get($request);
 
-        if (isset($cart[$product->id])) {
+        if ($request->input('mode') === 'set') {
+            $cart[$product->id] = [
+                'product_id' => $product->id,
+                'quantity' => $quantity,
+            ];
+        } elseif (isset($cart[$product->id])) {
             $cart[$product->id]['quantity'] += $quantity;
         } else {
             $cart[$product->id] = [
@@ -46,8 +56,42 @@ class CartController extends Controller
 
         CartStorage::put($request, $cart);
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => "{$product->name} added to your cart.",
+                'quantity' => $cart[$product->id]['quantity'],
+                'cart_count' => collect($cart)->sum('quantity'),
+            ]);
+        }
+
         return redirect()->route('cart.index')
             ->with('success', "{$product->name} added to your cart.");
+    }
+
+    public function syncQuantity(Request $request, Product $product): JsonResponse
+    {
+        Category::ensureStatusColumnExists();
+        $product->load('category');
+        abort_unless($product->is_active && ($product->category?->is_active ?? false), 404);
+
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:999'],
+        ]);
+
+        $qty = (int) $validated['quantity'];
+        if ($product->stock > 0 && $qty > $product->stock) {
+            $qty = (int) $product->stock;
+        }
+
+        CartStorage::setProductQuantity($request, $product->id, $qty);
+        $cart = CartStorage::get($request);
+
+        return response()->json([
+            'message' => 'Quantity updated.',
+            'quantity' => $qty,
+            'total_formatted' => '₹' . number_format((float) $product->price * $qty, 2),
+            'cart_count' => collect($cart)->sum('quantity'),
+        ]);
     }
 
     public function update(Request $request, Product $product): JsonResponse|RedirectResponse

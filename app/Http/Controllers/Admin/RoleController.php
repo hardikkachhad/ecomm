@@ -20,9 +20,7 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RoleController extends Controller
 {
-    /**
-     * Roles & Permissions section: focused on Permissions CRUD.
-     */
+    
     public function index(Request $request): View
     {
         PermissionCatalog::ensureExists();

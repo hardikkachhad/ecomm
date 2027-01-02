@@ -32,9 +32,7 @@ class Category extends Model
         return $this->hasMany(Product::class);
     }
 
-    /**
-     * Ensure is_active column exists even before manual artisan migrate.
-     */
+    
     public static function ensureStatusColumnExists(): void
     {
         if (Schema::hasTable('categories') && ! Schema::hasColumn('categories', 'is_active')) {
@@ -44,9 +42,7 @@ class Category extends Model
         }
     }
 
-    /**
-     * Generate a unique slug for the given category name.
-     */
+    
     public static function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
         $base = Str::slug($name) ?: 'category';

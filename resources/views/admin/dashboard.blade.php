@@ -24,9 +24,9 @@
         <span class="text-[11px] sm:text-xs font-bold uppercase text-slate-400">Items Purchased</span>
         <p class="text-2xl sm:text-3xl font-extrabold text-orange-500 mt-1">{{ $stats['items_sold'] }}</p>
     </div>
-    <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+    <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm min-w-0">
         <span class="text-[11px] sm:text-xs font-bold uppercase text-slate-400">Total Revenue</span>
-        <p class="text-2xl sm:text-3xl font-extrabold text-blue-950 mt-1">₹{{ number_format($stats['revenue'], 2) }}</p>
+        <p class="text-xl sm:text-2xl xl:text-3xl font-extrabold text-blue-950 mt-1 break-words">₹{{ number_format($stats['revenue'], 2) }}</p>
     </div>
 </div>
 

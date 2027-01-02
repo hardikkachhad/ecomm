@@ -9,9 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class HydrateCartFromCookie
 {
-    /**
-     * Restore the cart into the session from the persistent cookie when needed.
-     */
+    
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->hasSession()) {

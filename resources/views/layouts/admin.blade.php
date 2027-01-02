@@ -34,7 +34,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex antialiased">
+<body class="bg-slate-100 text-slate-900 min-h-screen flex antialiased overflow-x-hidden">
     @php
         $userRoleLabel = auth()->user()->roles->pluck('name')->map(fn ($r) => ucfirst($r))->join(', ') ?: 'Staff';
     @endphp
@@ -131,7 +131,7 @@
                 <a href="{{ route('home') }}" class="hidden sm:inline-block lg:hidden px-3 py-1.5 rounded-xl bg-orange-500 text-white font-semibold text-xs">
                     Storefront
                 </a>
-                <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 font-semibold text-xs sm:text-sm max-w-[160px] sm:max-w-none truncate">
+                <span class="px-2.5 sm:px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 font-semibold text-xs sm:text-sm max-w-[130px] sm:max-w-none truncate">
                     {{ auth()->user()->name }} <span class="text-orange-600">({{ $userRoleLabel }})</span>
                 </span>
             </div>
